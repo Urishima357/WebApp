@@ -588,12 +588,34 @@ function Dashboard() {
       name: s,
       count: active.filter((w) => w.status === s).length,
     }));
+  const weekday = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
   return (
     <Page
       title="Ringkasan"
-      subtitle={dateLabel(new Date().toISOString())}
+      subtitle={`${weekday}, ${dateLabel(new Date().toISOString())}`}
       action={
         <>
+          <div className="period-switch" role="group" aria-label="Periode pendapatan">
+            <button
+              type="button"
+              className={period === "today" ? "active" : ""}
+              aria-pressed={period === "today"}
+              onClick={() => setPeriod("today")}
+            >
+              Hari ini
+            </button>
+            <button
+              type="button"
+              className={period === "all" ? "active" : ""}
+              aria-pressed={period === "all"}
+              onClick={() => setPeriod("all")}
+            >
+              Semua
+            </button>
+          </div>
           <select
             aria-label="Periode pendapatan"
             className="compact-select"
@@ -610,6 +632,7 @@ function Dashboard() {
         </>
       }
     >
+      <div className="dashboard-layout">
       <section className="revenue-panel" aria-label="Pendapatan demo">
         <div className="revenue-top">
           <span>Total pendapatan {period === "today" ? "hari ini" : "semua periode"}</span>
@@ -620,7 +643,8 @@ function Dashboard() {
           <summary>Rincian pendapatan<Icon name="down" size={16} /></summary>
         <div className="revenue-breakdown">
           {(["Servis", "Barang", "Motor"] as const).map((k) => (
-            <div key={k}>
+            <div key={k} className={`revenue-tile revenue-tile-${k.toLowerCase()}`}>
+              <Icon name={k === "Servis" ? "wrench" : k === "Barang" ? "box" : "motor"} size={18} />
               <span>
                 {k === "Servis"
                   ? "Bengkel"
@@ -628,13 +652,7 @@ function Dashboard() {
                     ? "Penjualan barang"
                     : "Penjualan motor"}
               </span>
-              <strong>
-                {money(
-                  tx
-                    .filter((t) => t.kind === k)
-                    .reduce((n, t) => n + total(t), 0),
-                )}
-              </strong>
+              <strong>{money(tx.filter((t) => t.kind === k).reduce((n, t) => n + total(t), 0))}</strong>
             </div>
           ))}
         </div>
@@ -643,23 +661,22 @@ function Dashboard() {
       <div className="attention-strip">
         <span>Pembayaran</span>
         <div>
-          {(["Pending", "Failed", "Expired"] as const).map((status) => (
-            <a key={status} className={`payment-count payment-${status.toLowerCase()}`} href={href(`/laporan?status=${status}`)}>
-              {status === "Failed"
-                ? "Gagal"
-                : status === "Expired"
-                  ? "Kedaluwarsa"
-                  : "Pending"}{" "}
-              <b>
-                {
-                  state.transactions.filter(
-                    (t) => t.status !== "Batal" && t.paymentStatus === status,
-                  ).length
-                }
-              </b>
-            </a>
-          ))}
-          <a className="payment-count payment-refund" href={href("/kontrol")}>
+          {(["Pending", "Failed", "Expired"] as const).map((status) => {
+            const count = state.transactions.filter(
+              (t) => t.status !== "Batal" && t.paymentStatus === status,
+            ).length;
+            return (
+              <a key={status} className={`payment-count payment-${status.toLowerCase()}${count === 0 ? " is-zero" : ""}`} href={href(`/laporan?status=${status}`)}>
+                {status === "Failed"
+                  ? "Gagal"
+                  : status === "Expired"
+                    ? "Kedaluwarsa"
+                    : "Pending"}{" "}
+                <b>{count}</b>
+              </a>
+            );
+          })}
+          <a className={`payment-count payment-refund${state.refunds.filter((r) => r.status === "Refund Pending").length === 0 ? " is-zero" : ""}`} href={href("/kontrol")}>
             Refund{" "}
             <b>
               {
@@ -669,11 +686,11 @@ function Dashboard() {
             </b>
           </a>
         </div>
-        <a href={href("/laporan")} className="text-link">
-          Periksa pembayaran
+        <a href={href("/laporan")} className="attention-arrow" aria-label="Periksa pembayaran">
+          <span>Periksa pembayaran</span>
+          <span className="attention-arrow-circle"><Icon name="chevron" size={18} /></span>
         </a>
       </div>
-       <div className="dashboard-layout">
       <Panel
         className="workbench-jobs"
         title="Servis aktif"
@@ -701,8 +718,8 @@ function Dashboard() {
                  <th className="hide-mobile">No. WO</th>
                  <th>Model motor</th>
                  <th className="hide-mobile">Pelat</th>
-                 <th className="hide-mobile">Pelanggan</th>
-                 <th className="hide-mobile">Mekanik</th>
+                 <th className="hide-mobile hide-compact">Pelanggan</th>
+                 <th className="hide-mobile hide-compact">Mekanik</th>
                 <th>Status</th>
                 <th className="table-end" scope="col">
                   <span className="sr-only">Tindakan</span>
@@ -729,10 +746,10 @@ function Dashboard() {
                       </a>
                     </td>
                     <td className="hide-mobile"><span className="plate">{v.plate || "Tanpa pelat"}</span></td>
-                    <td className="hide-mobile">
+                    <td className="hide-mobile hide-compact">
                       {state.customers.find((c) => c.id === w.customerId)?.name}
                     </td>
-                    <td className="hide-mobile">
+                    <td className="hide-mobile hide-compact">
                       {state.mechanics.find((m) => m.id === w.mechanic)?.name}
                     </td>
                     <td>
@@ -757,24 +774,37 @@ function Dashboard() {
           </table>
         </div>
       </Panel>
-      <Panel className="workbench-showroom" title="Unit showroom" action={<a className="text-link" href={href("/motor")}>Inventaris motor</a>}>
-        <div className="showroom-module">
-          <a className="showroom-preview" href={href("/motor")} aria-label="Buka inventaris motor">
-            <Photo src="/images/w175.jpg" alt="Motor custom, foto referensi demo" />
-          </a>
-          <div className="showroom-module-data">
+      <section className="panel workbench-showroom">
+        <a className="showroom-preview" href={href("/motor")} aria-label="Buka inventaris motor">
+          <Photo
+            src={state.vehicles.find((v) => v.showroom && v.photos.some(Boolean))?.photos.find(Boolean)}
+            alt="Motor dari inventaris demo"
+          />
+        </a>
+        <div className="showroom-body">
+          <div className="showroom-head">
+            <h2>Showroom</h2>
+            <a className="showroom-arrow" href={href("/motor")} aria-label="Buka inventaris motor">
+              <span className="showroom-arrow-circle"><Icon name="chevron" size={18} /></span>
+            </a>
+          </div>
+          <div className="showroom-module">
             <div className="showroom-counts">
-              {["Tersedia", "Reserved", "Terjual"].map((s) => (
-                <a key={s} href={href(`/motor?status=${s}`)}>
-                  <strong>{state.vehicles.filter((v) => v.showroom && v.status === s).length}</strong>
-                  <span>{s}</span>
+              {[
+                { label: "Tersedia", status: "Tersedia" },
+                { label: "Booking", status: "Reserved" },
+                { label: "Terjual", status: "Terjual" },
+              ].map(({ label, status }) => (
+                <a key={status} href={href(`/motor?status=${status}`)}>
+                  <strong>{state.vehicles.filter((v) => v.showroom && v.status === status).length}</strong>
+                  <span>{label}</span>
                 </a>
               ))}
             </div>
-            <small>Inventaris demo · foto referensi</small>
+            <small>Inventaris demo · data contoh</small>
           </div>
         </div>
-      </Panel>
+      </section>
         <Panel
           className="workbench-stock"
           title="Peringatan stok"
@@ -785,27 +815,35 @@ function Dashboard() {
           }
         >
           <div className="low-stock-list">
-            {low.map((i) => (
-              <a href={href(`/stok/${i.id}`)} key={i.id}>
-                <span className="stock-item-name">
-                  <strong>{i.name}</strong>
-                  <small>
-                    Minimum {i.minimum} {i.unit}
-                  </small>
-                </span>
-                <span
-                  className={
-                    stockStatus(state, i) === "Habis"
-                      ? "danger-text"
-                      : "amber-text"
-                  }
+            {low.map((i) => {
+              const sisa = state.movements
+                .filter((m) => m.itemId === i.id)
+                .reduce((n, m) => n + m.qty, 0);
+              const habis = stockStatus(state, i) === "Habis";
+              const pct =
+                i.minimum > 0
+                  ? Math.max(0, Math.min(100, Math.round((sisa / i.minimum) * 100)))
+                  : 0;
+              return (
+                <a
+                  href={href(`/stok/${i.id}`)}
+                  key={i.id}
+                  className={`stock-row ${habis ? "stock-empty danger-text" : "stock-low amber-text"}`}
                 >
-                  {stockStatus(state, i) === "Habis"
-                    ? "Habis"
-                    : `Sisa ${state.movements.filter((m) => m.itemId === i.id).reduce((n, m) => n + m.qty, 0)} ${i.unit}`}
-                </span>
-              </a>
-            ))}
+                  <span className="stock-item-name">
+                    <strong>{i.name}</strong>
+                    <small>
+                      Minimum {i.minimum} {i.unit}
+                    </small>
+                  </span>
+                  <span className="stock-figure">
+                    <b>{sisa} / {i.minimum} {i.unit}</b>
+                    <span className="stock-bar"><i style={{ width: `${pct}%` }} /></span>
+                    <span className="stock-badge badge">{habis ? "Habis" : "Menipis"}</span>
+                  </span>
+                </a>
+              );
+            })}
             {!low.length && (
               <Empty
                 title="Stok aman"
@@ -815,6 +853,17 @@ function Dashboard() {
           </div>
           <p className="stock-footer">Saldo mengikuti pergerakan barang.</p>
         </Panel>
+        <section className="panel dashboard-note" aria-label="Catatan">
+          <div className="note-head">
+            <h2>Catatan</h2>
+            <span className="note-badge">Akan datang</span>
+          </div>
+          <div className="note-placeholder">
+            <Icon name="edit" size={20} />
+            <strong>Belum ada catatan</strong>
+            <p>Fitur catatan menyusul.</p>
+          </div>
+        </section>
       </div>
     </Page>
   );

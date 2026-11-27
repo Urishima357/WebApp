@@ -44,6 +44,7 @@ export function Showroom({ path }: { path: string }) {
 }
 function VehicleList() {
   const { state } = useStore();
+  const owner = useCan("settings");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState(
     new URLSearchParams(location.hash.split("?")[1]).get("status") || "",
@@ -69,13 +70,14 @@ function VehicleList() {
         </LinkButton>
       }
     >
-      <div className="inventory-toolbar">
+      <div className="inventory-toolbar motor-toolbar">
         <Search
           value={q}
           onChange={setQ}
           placeholder="Cari merek, model, tahun, atau kode"
         />
-        <div className="inline">
+        <div className="motor-filters">
+          <span className="motor-filter-label">Filter</span>
           <select
             aria-label="Filter merek"
             value={brand}
@@ -90,7 +92,7 @@ function VehicleList() {
               <option key={b}>{b}</option>
             ))}
           </select>
-          <div className="view-toggle">
+          <div className="view-toggle" aria-label="Tampilan inventaris">
             <button
               className={view === "grid" ? "active" : ""}
               onClick={() => setView("grid")}
@@ -110,23 +112,25 @@ function VehicleList() {
           </div>
         </div>
       </div>
-      <Tabs
-        options={[
-          {
-            id: "",
-            label: "Semua",
-            count: state.vehicles.filter((v) => v.showroom).length,
-          },
-          ...vehicleStatuses.map((s) => ({
-            id: s,
-            label: s,
-            count: state.vehicles.filter((v) => v.showroom && v.status === s)
-              .length,
-          })),
-        ]}
-        value={status}
-        onChange={setStatus}
-      />
+      <div className="motor-tabs">
+        <Tabs
+          options={[
+            {
+              id: "",
+              label: "Semua",
+              count: state.vehicles.filter((v) => v.showroom).length,
+            },
+            ...vehicleStatuses.map((s) => ({
+              id: s,
+              label: s,
+              count: state.vehicles.filter((v) => v.showroom && v.status === s)
+                .length,
+            })),
+          ]}
+          value={status}
+          onChange={setStatus}
+        />
+      </div>
       {view === "grid" ? (
         <div className="motor-grid">
           {vehicles.map((v) => (
@@ -141,22 +145,31 @@ function VehicleList() {
                 </div>
               </div>
               <div className="motor-card-body">
-                <div>
-                  <h2>
-                    {v.brand} {v.model}
-                  </h2>
-                  <span>
-                    {v.year || "Tahun belum dicatat"} · {v.color}
-                  </span>
+                <h3>
+                  {v.brand} {v.model}
+                </h3>
+                <div className="motor-tags">
+                  <span>{v.year || "Tahun belum dicatat"}</span>
+                  <span>{v.plate || "Tanpa pelat"}</span>
+                  <span>{v.color || "Warna belum dicatat"}</span>
                 </div>
                 <div className="motor-card-price">
-                  <span className="motor-year">{v.year || "Tahun belum dicatat"}</span>
-                  <strong>{money(v.price)}</strong>
+                  <span className="motor-price-label">Harga jual</span>
+                  <strong className="vehicle-price">{money(v.price)}</strong>
                 </div>
+                {owner && (
+                  <div className="motor-owner-money">
+                    <span>Modal {money(v.cost)}</span>
+                    <span>Estimasi profit {money(v.price - v.cost)}</span>
+                  </div>
+                )}
                 {v.status === "Draft" &&
                   v.photos.filter(Boolean).length < 3 && (
                     <small className="amber-text">Foto belum lengkap</small>
                   )}
+                <span className="motor-card-next" aria-hidden="true">
+                  <Icon name="chevron" size={18} />
+                </span>
               </div>
             </a>
           ))}
@@ -167,6 +180,7 @@ function VehicleList() {
             <table>
               <thead>
                 <tr>
+                  <th scope="col">Foto</th>
                   <th>Motor</th>
                   <th>Tahun</th>
                   <th>Harga jual</th>
@@ -176,6 +190,13 @@ function VehicleList() {
               <tbody>
                 {vehicles.map((v) => (
                   <tr key={v.id}>
+                    <td>
+                      <Photo
+                        className="motor-table-photo"
+                        src={v.photos[0]}
+                        alt={`${v.brand} ${v.model}, foto contoh`}
+                      />
+                    </td>
                     <td>
                       <a className="stack-link" href={href(`/motor/${v.id}`)}>
                         <strong>
@@ -241,16 +262,13 @@ function VehicleDetail({ id }: { id: string }) {
     >
       <ErrorMessage error={error} />
       <div className="vehicle-detail-grid">
-        <div>
+        <div className="detail-gallery">
           <div className="detail-motor-photo" ref={photoFrame} style={{ viewTransitionName: `motor-${v.id}` } as CSSProperties}>
             <Photo
               src={v.photos[photo]}
               alt={`${v.model}, foto ${photo + 1}`}
               priority
             />
-            <div className="motor-badge">
-              <Badge>{v.status}</Badge>
-            </div>
           </div>
           <div className="photo-thumbnails">
             {["Depan", "Kanan", "Kiri"].map((label, i) => (
@@ -278,18 +296,39 @@ function VehicleDetail({ id }: { id: string }) {
           </div>
         </div>
         <div className="side-stack">
-          <Panel>
-            <span className="muted">Harga jual</span>
-            <div className="vehicle-price">{money(v.price)}</div>
+          <section className="panel motor-info-card">
+            <div className="motor-info-head">
+              <div>
+                <h2 className="motor-detail-name">{v.brand} {v.model}</h2>
+                <span className="muted">Harga jual</span>
+                <div className="vehicle-price">{money(v.price)}</div>
+              </div>
+              <Badge>{v.status}</Badge>
+            </div>
+            {owner && (
+              <div className="motor-owner-money">
+                <span>Harga modal {money(v.cost)}</span>
+                <span>Estimasi profit {money(v.price - v.cost)}</span>
+              </div>
+            )}
+            <div className="motor-spec-cards">
+              <div className="motor-spec-card">
+                <Icon name="clock" size={18} />
+                <strong>{v.year || "Belum dicatat"}</strong>
+                <span>Tahun</span>
+              </div>
+              <div className="motor-spec-card">
+                <Icon name="shield" size={18} />
+                <strong>{v.plate || "Tanpa pelat"}</strong>
+                <span>Nomor polisi</span>
+              </div>
+              <div className="motor-spec-card">
+                <Icon name="motor" size={18} />
+                <strong>{v.color || "Belum dicatat"}</strong>
+                <span>Warna</span>
+              </div>
+            </div>
             <dl className="spec-list">
-              <dt>Merek / tahun</dt>
-              <dd>
-                {v.brand} / {v.year || "Belum dicatat"}
-              </dd>
-              <dt>Warna</dt>
-              <dd>{v.color || "Belum dicatat"}</dd>
-              <dt>Nomor polisi</dt>
-              <dd>{v.plate || "Belum dicatat"}</dd>
               <dt>Pemilik</dt>
               <dd>
                 {v.customerId
@@ -311,7 +350,7 @@ function VehicleDetail({ id }: { id: string }) {
                 <small>{dateLabel(v.reservedAt, true)} · tanpa deposit</small>
               </p>
             )}
-            <div className="form-stack">
+            <div className="motor-actions">
               {sell && ["Tersedia", "Reserved"].includes(v.status) && (
                 <Button
                   icon="receipt"
@@ -324,6 +363,22 @@ function VehicleDetail({ id }: { id: string }) {
                   Catat penjualan
                 </Button>
               )}
+              <a
+                className="motor-action-icon"
+                href={href(`/motor/${v.id}/edit`)}
+                aria-label="Ubah motor"
+              >
+                <Icon name="edit" size={18} />
+              </a>
+              <a
+                className="motor-action-icon"
+                href={href("/motor")}
+                aria-label="Ke daftar motor"
+              >
+                <Icon name="more" size={18} />
+              </a>
+            </div>
+            <div className="motor-secondary-actions">
               {v.status === "Tersedia" && (
                 <Button variant="secondary" onClick={() => setModal("reserve")}>
                   Reservasi motor
@@ -338,7 +393,7 @@ function VehicleDetail({ id }: { id: string }) {
                 </Button>
               )}
             </div>
-          </Panel>
+          </section>
           <Panel title="Kondisi motor">
             <p className="muted">{v.notes || "Belum ada catatan kondisi."}</p>
             <details className="details">
