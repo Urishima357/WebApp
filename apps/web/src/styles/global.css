@@ -966,9 +966,110 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 .dashboard-layout > .workbench-jobs { animation-delay: 180ms; }
 .dashboard-layout > .workbench-stock { animation-delay: 240ms; }
 .dashboard-layout > .dashboard-note { animation-delay: 300ms; }
+
+/* Bengkel: permukaan bertingkat, bukan tabel datar */
+.workshop-list { display: flex; flex-direction: column; gap: 24px; }
+.workshop-list > .panel { margin-bottom: 0; }
+.workshop-overview { padding: 20px 22px 22px; border: 1px solid var(--line); border-radius: var(--radius-card-lg); background: var(--paper); }
+.workshop-overview > .tabs { gap: 6px; margin-bottom: 20px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.workshop-overview > .tabs button { min-height: 38px; padding: 7px 16px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.workshop-overview > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.workshop-overview > .tabs button > span { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); }
+.workshop-overview > .tabs .tab-indicator { display: none; }
+.work-status-filters { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 0; }
+.work-status-filters button { position: relative; min-height: 92px; padding: 14px; border-radius: var(--radius-card); background: var(--canvas); transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.work-status-filters button::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 999px; background: transparent; transition: background-color 260ms var(--ease); }
+.work-status-filters button.selected { border-color: var(--copper); background: color-mix(in srgb, var(--copper-light) 22%, var(--paper)); color: var(--copper); }
+.work-status-filters button.selected::before { background: var(--copper); }
+.work-status-filters .work-status-label { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.work-status-filters button.selected .work-status-label { color: var(--copper); }
+.work-status-filters strong { font: 600 32px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: -.02em; }
+.work-status-filters button.selected strong { color: var(--copper); }
+.workshop-filters { padding: 16px 18px; border-radius: var(--radius-card); }
+.workshop-filters .toolbar { margin: 0; }
+.workshop-filters .search { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.workshop-filters .search-label { border-right: 1px solid var(--line); }
+.workshop-filters .work-filter-select { min-height: 42px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.workshop-table { overflow: hidden; border-radius: var(--radius-card-lg); }
+.work-orders-table { white-space: normal; }
+.work-orders-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.work-orders-table td, .work-orders-table th { padding-top: 14px; padding-bottom: 14px; }
+.work-orders-table tbody tr { transition: background-color 180ms var(--ease); }
+.work-orders-table tbody tr:hover td { background: var(--canvas); }
+.work-order-id .document-link { font: 600 15px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .02em; }
+.work-order-vehicle .vehicle-cell { gap: 8px; }
+.work-order-status .badge, .work-order-card-top .badge { padding-inline: 11px; border-radius: 999px; }
+.work-order-action { text-align: right; }
+.work-order-action .text-link { font-weight: 600; }
+.workshop-editor .panel,
+.page-body:has(.work-detail-summary) .panel { margin-bottom: 0; border-radius: var(--radius-card-lg); }
+.workshop-editor .panel-heading h2,
+.page-body:has(.work-detail-summary) .panel-heading h2 { font: 600 21px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .01em; }
+.workshop-editor .form-actions,
+.work-actions { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.workshop-editor .notice { border-color: var(--copper-light); border-radius: var(--radius-card); background: color-mix(in srgb, var(--copper-light) 12%, var(--paper)); color: var(--copper); }
+.work-photo-panel .upload-tile, .work-photo-panel .readonly-photo { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-detail-summary { gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.work-detail-summary > span { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.work-detail-summary .icon { color: var(--copper); }
+.work-status-chip { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.work-status-chip .badge { border-radius: 999px; }
+.page-body:has(.work-detail-summary) > .tabs { gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.page-body:has(.work-detail-summary) > .tabs button { min-height: 38px; padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; }
+.page-body:has(.work-detail-summary) > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.page-body:has(.work-detail-summary) > .tabs button > span { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+.page-body:has(.work-detail-summary) > .tabs .tab-indicator { display: none; }
+.page-body:has(.work-detail-summary) .side-stack { gap: 16px; }
+.work-lines-panel .line-list { display: flex; flex-direction: column; gap: 8px; }
+.work-lines-panel .line-row { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-lines-panel .line-row:last-child { border-bottom: 1px solid var(--line); }
+.work-lines-panel .total-row.grand { padding: 14px 16px; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-lines-panel .total-row.grand strong { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.work-note-panel dt { margin-top: 12px; }
+.work-note-panel dd { padding: 10px 12px; border-radius: 12px; background: var(--canvas); }
+.work-approval-panel .approval-summary { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-approval-panel .approval-summary > strong { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.work-estimate-panel .form-grid dl { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-estimate-panel .history-row { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-history-panel .history-row { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.work-history-panel .history-row:last-child { border-bottom: 1px solid var(--line); }
+.work-history-panel .timeline-dot { background: var(--copper); outline: 1px solid var(--line); }
+@media (max-width: 1000px) {
+  .workshop-overview { padding: 16px; }
+  .work-status-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .work-status-filters button { min-height: 78px; padding: 12px; }
+  .work-status-filters strong { font-size: 27px; }
+}
+@media (max-width: 760px) {
+  .workshop-list { gap: 18px; }
+  .workshop-overview { padding: 14px; border-radius: var(--radius-card); }
+  .workshop-overview > .tabs button { flex: 1; justify-content: center; padding: 8px; font-size: 15px; }
+  .work-status-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-status-filters button { min-height: 70px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 10px 12px; }
+  .work-status-filters strong { font-size: 24px; }
+  .workshop-filters .search, .workshop-filters .work-filter-select { min-height: 48px; }
+  .workshop-table { overflow: visible; border: 0; background: none; }
+  .mobile-work-orders { gap: 12px; }
+  .work-order-card { position: relative; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+  .work-order-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .work-order-card-top { margin-bottom: 10px; }
+  .work-order-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .work-order-card-id small { color: var(--muted); font-size: 11px; }
+  .work-order-card-top .document-link { font: 600 16px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+  .work-order-card h2 { font: 600 20px/1.15 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; margin: 0 0 10px; }
+  .work-order-card > .plate { margin-bottom: 12px; }
+  .work-order-card-bottom { padding-top: 12px; margin-top: 0; }
+  .workshop-editor .panel, .page-body:has(.work-detail-summary) .panel { border-radius: var(--radius-card); }
+  .workshop-editor .form-actions, .work-actions { padding: 12px; }
+  .workshop-editor .form-actions > .button { flex: 1; min-width: 0; }
+  .work-detail-summary { padding: 10px; gap: 6px; }
+  .work-detail-summary > span { flex: 1 1 calc(50% - 6px); padding: 7px 10px; font-size: 12px; }
+  .work-status-chip { flex: 0 0 auto; }
+  .page-body:has(.work-detail-summary) > .tabs button { flex: 1; justify-content: center; padding: 8px; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }

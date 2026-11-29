@@ -83,20 +83,22 @@ function WorkList() {
       }
     >
       <div className="workshop-list">
-        <Tabs
-          options={[
-            { id: "active", label: "Aktif", count: active.length },
-            { id: "history", label: "Riwayat", count: state.workOrders.length - active.length },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-        <div className="work-status-filters" aria-label="Ringkasan status servis">
-          {[{ label: "Total aktif", value: "", count: active.length }, ...woStatuses.filter((s) => !["Draft", "Selesai", "Dibatalkan"].includes(s)).map((s) => ({ label: s, value: s, count: active.filter((w) => w.status === s).length }))].map((s) => (
-            <button key={s.label} className={status === s.value ? "selected" : ""} aria-pressed={status === s.value} onClick={() => { setStatus(s.value); setTab("active"); }}>
-              <span>{s.label}</span><strong>{s.count}</strong>
-            </button>
-          ))}
+        <div className="workshop-overview">
+          <Tabs
+            options={[
+              { id: "active", label: "Aktif", count: active.length },
+              { id: "history", label: "Riwayat", count: state.workOrders.length - active.length },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <div className="work-status-filters" aria-label="Ringkasan status servis">
+            {[{ label: "Total aktif", value: "", count: active.length }, ...woStatuses.filter((s) => !["Draft", "Selesai", "Dibatalkan"].includes(s)).map((s) => ({ label: s, value: s, count: active.filter((w) => w.status === s).length }))].map((s) => (
+              <button key={s.label} className={status === s.value ? "selected" : ""} aria-pressed={status === s.value} onClick={() => { setStatus(s.value); setTab("active"); }}>
+                <span className="work-status-label">{s.label}</span><strong>{s.count}</strong>
+              </button>
+            ))}
+          </div>
         </div>
         <Panel className="workshop-filters">
         <div className="toolbar">
@@ -107,6 +109,7 @@ function WorkList() {
           />
           <div className="toolbar-filters">
             <select
+              className="work-filter-select"
               aria-label="Filter status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
@@ -118,6 +121,7 @@ function WorkList() {
             </select>
             {(q || status || mechanic) && <Button variant="ghost" onClick={() => { setQ(""); setStatus(""); setMechanic(""); }}>Reset filter</Button>}
             <select
+              className="work-filter-select"
               aria-label="Filter mekanik"
               value={mechanic}
               onChange={(e) => setMechanic(e.target.value)}
@@ -134,7 +138,7 @@ function WorkList() {
         </Panel>
         <Panel className="workshop-table">
         <div className="table-wrap desktop-work-orders">
-          <table>
+          <table className="work-orders-table">
             <thead>
               <tr>
                 <th>No. WO</th>
@@ -152,22 +156,22 @@ function WorkList() {
                 const v = state.vehicles.find((v) => v.id === w.vehicleId)!;
                 return (
                   <tr key={w.id}>
-                    <td>
+                    <td className="work-order-id">
                       <a className="stack-link" href={href(`/bengkel/${w.id}`)}>
                         <strong className="document-link">{w.id}</strong>
                       </a>
                     </td>
-                    <td><a className="vehicle-cell" href={href(`/bengkel/${w.id}`)}><span className="plate">{v.plate || "Tanpa pelat"}</span><span>{v.brand} {v.model}</span></a></td>
+                    <td className="work-order-vehicle"><a className="vehicle-cell" href={href(`/bengkel/${w.id}`)}><span className="plate">{v.plate || "Tanpa pelat"}</span><span>{v.brand} {v.model}</span></a></td>
                     <td className="hide-mobile">
                       {state.customers.find((c) => c.id === w.customerId)?.name}
                     </td>
                     <td className="hide-mobile">
                       {state.mechanics.find((m) => m.id === w.mechanic)?.name}
                     </td>
-                    <td>
+                    <td className="work-order-status">
                       <Badge>{w.status}</Badge>
                     </td>
-                    <td>
+                    <td className="work-order-action">
                       <a
                         className="text-link"
                         href={href(`/bengkel/${w.id}`)}
@@ -187,7 +191,7 @@ function WorkList() {
             const v = state.vehicles.find((v) => v.id === w.vehicleId)!;
             const mechanicName = state.mechanics.find((m) => m.id === w.mechanic)?.name || "Belum ditugaskan";
             return <a key={w.id} href={href(`/bengkel/${w.id}`)} className="work-order-card">
-              <div className="work-order-card-top"><strong className="document-link">{w.id}</strong><Badge>{w.status}</Badge></div>
+              <div className="work-order-card-top"><span className="work-order-card-id"><strong className="document-link">{w.id}</strong><small>Work order</small></span><Badge>{w.status}</Badge></div>
               <h2>{v.brand} {v.model}</h2><span className="plate">{v.plate || "Tanpa pelat"}</span>
               <div className="work-order-card-bottom"><span>{state.customers.find((c) => c.id === w.customerId)?.name || "Pelanggan belum dicatat"}</span><span>Mekanik: {mechanicName}</span></div>
             </a>;
@@ -248,13 +252,14 @@ function WorkEditor() {
   return (
     <Page title="Terima motor" back="/bengkel" subtitle={value.id}>
       <form
+        className="workshop-editor"
         onSubmit={(e) => {
           e.preventDefault();
           save();
         }}
       >
         <div className="two-column">
-          <Panel title="Pelanggan & motor">
+          <Panel className="work-intake-panel" title="Pelanggan & motor">
             <div className="form-stack">
               <CustomerSelect
                 value={value.customerId}
@@ -317,7 +322,7 @@ function WorkEditor() {
               </p>
             </div>
           </Panel>
-          <Panel title="Foto kondisi awal">
+          <Panel className="work-photo-panel" title="Foto kondisi awal">
             <PhotoUpload
               labels={["Tampilan umum", "Bagian bermasalah"]}
               photos={value.photos}
@@ -382,7 +387,7 @@ function WorkDetail({ id }: { id: string }) {
       back="/bengkel"
       action={
         <>
-          <Badge>{w.status}</Badge>
+          <span className="work-status-chip"><Badge>{w.status}</Badge></span>
           {!readonly && !editing && (
             <Button variant="secondary" icon="edit" onClick={startEditing}>
               Ubah pekerjaan
@@ -404,7 +409,7 @@ function WorkDetail({ id }: { id: string }) {
         </>
       }
     >
-      <div className="detail-summary">
+      <div className="detail-summary work-detail-summary">
         <span>
           <Icon name="users" size={17} />
           {c.name}
@@ -437,6 +442,7 @@ function WorkDetail({ id }: { id: string }) {
       {tab === "work" && (
         <div className="detail-columns">
           <Panel
+            className="work-lines-panel"
             title="Jasa & suku cadang"
             action={
               !readonly && !editing ? (
@@ -493,7 +499,7 @@ function WorkDetail({ id }: { id: string }) {
               )}
           </Panel>
           <div className="side-stack">
-            <Panel title="Catatan motor">
+            <Panel className="work-note-panel" title="Catatan motor">
               <dl>
                 <dt>Keluhan</dt>
                 <dd>{w.complaint}</dd>
@@ -501,7 +507,7 @@ function WorkDetail({ id }: { id: string }) {
                 <dd>{w.condition || "Belum dicatat"}</dd>
               </dl>
             </Panel>
-            <Panel title="Estimasi">
+            <Panel className="work-approval-panel" title="Estimasi">
               <div className="approval-summary">
                 <Badge>{w.approval}</Badge>
                 <strong>{money(w.approvedTotal)}</strong>
@@ -517,7 +523,7 @@ function WorkDetail({ id }: { id: string }) {
         </div>
       )}
       {tab === "estimate" && (
-        <Panel title="Pemeriksaan & estimasi">
+        <Panel className="work-estimate-panel" title="Pemeriksaan & estimasi">
           <div className="form-stack">
             {editing ? (
               <>
@@ -576,7 +582,7 @@ function WorkDetail({ id }: { id: string }) {
         </Panel>
       )}
       {tab === "photos" && (
-        <Panel title="Foto kondisi awal">
+        <Panel className="work-photo-panel" title="Foto kondisi awal">
           {readonly ? (
             <div className="photo-upload-grid">
               {w.photos.map((src, i) => (
@@ -609,7 +615,7 @@ function WorkDetail({ id }: { id: string }) {
         </Panel>
       )}
       {tab === "history" && (
-        <Panel title="Perjalanan pekerjaan">
+        <Panel className="work-history-panel" title="Perjalanan pekerjaan">
           <div className="timeline">
             {w.history.map((h, i) => (
               <div className="history-row" key={i}>
@@ -627,7 +633,7 @@ function WorkDetail({ id }: { id: string }) {
         </Panel>
       )}
       {!editing && (
-        <div className="form-actions">
+        <div className="form-actions work-actions">
           <div className="inline">
             {!readonly && (
               <Button variant="ghost" onClick={() => setModal("cancel")}>
