@@ -49,7 +49,24 @@ export function Inventory({ path }: { path: string }) {
       (!category || i.category === category) &&
       `${i.name} ${i.sku} ${i.brand}`.toLowerCase().includes(q.toLowerCase()),
   );
-  let running = 0;
+  const ledger = item
+    ? (() => {
+        let running = 0;
+        return state.movements
+          .filter((m) => m.itemId === item.id)
+          .map((movement) => {
+            running += movement.qty;
+            return { movement, running };
+          });
+      })()
+    : [];
+  const activeCount = state.items.filter((i) => i.active).length;
+  const lowCount = state.items.filter(
+    (i) => stockStatus(state, i) === "Menipis",
+  ).length;
+  const outCount = state.items.filter(
+    (i) => stockStatus(state, i) === "Habis",
+  ).length;
   return (
     <Page
       title={item ? item.name : "Suku cadang"}
@@ -82,28 +99,29 @@ export function Inventory({ path }: { path: string }) {
     >
       {item ? (
         <>
-          <div className="stock-detail-strip">
-            <Panel>
+          <div className="stock-detail-strip stock-overview">
+            <Panel className="stock-metric">
               <span>Saldo saat ini</span>
               <strong className="stat-number">
                 {balance(state, item.id)} <small>{item.unit}</small>
               </strong>
               <Badge>{stockStatus(state, item)}</Badge>
             </Panel>
-            <Panel>
+            <Panel className="stock-metric">
               <span>Stok minimum</span>
               <strong className="stat-number">
                 {item.minimum} <small>{item.unit}</small>
               </strong>
               <small>Rak {item.rack || "belum dicatat"}</small>
             </Panel>
-            <Panel>
+            <Panel className="stock-metric">
               <span>Harga jual</span>
               <strong className="stat-money">{money(item.price)}</strong>
               {cost && <small>Modal rata-rata {money(item.cost)}</small>}
             </Panel>
           </div>
           <Panel
+            className="stock-ledger-panel"
             title="Kartu stok"
             action={
               adjust && (
@@ -114,7 +132,7 @@ export function Inventory({ path }: { path: string }) {
             }
           >
             <div className="table-wrap">
-              <table>
+              <table className="stock-ledger-table">
                 <thead>
                   <tr>
                     <th>Waktu</th>
@@ -126,37 +144,57 @@ export function Inventory({ path }: { path: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {state.movements
-                    .filter((m) => m.itemId === item.id)
-                    .map((m) => {
-                      running += m.qty;
-                      return (
-                        <tr key={m.id}>
-                          <td>{dateLabel(m.date, true)}</td>
-                          <td>
-                            <strong>{m.ref}</strong>
-                            <small className="block muted">
-                              {m.reason}
-                              {m.reverses ? " · Reversal" : ""}
-                            </small>
-                          </td>
-                          <td className="success-text">
-                            {m.qty > 0 ? `+${m.qty}` : ""}
-                          </td>
-                          <td className="danger-text">
-                            {m.qty < 0 ? m.qty : ""}
-                          </td>
-                          <td>{running}</td>
-                          <td>{m.actor}</td>
-                        </tr>
-                      );
-                    })}
+                  {ledger.map(({ movement: m, running }) => (
+                    <tr key={m.id}>
+                      <td className="stock-time-cell">
+                        {dateLabel(m.date, true)}
+                      </td>
+                      <td className="stock-ref-cell">
+                        <strong>{m.ref}</strong>
+                        <small className="block muted">
+                          {m.reason}
+                          {m.reverses ? " · Reversal" : ""}
+                        </small>
+                      </td>
+                      <td className="stock-in-cell success-text">
+                        {m.qty > 0 ? `+${m.qty}` : ""}
+                      </td>
+                      <td className="stock-out-cell danger-text">
+                        {m.qty < 0 ? m.qty : ""}
+                      </td>
+                      <td className="stock-balance-cell">{running}</td>
+                      <td className="stock-actor-cell">{m.actor}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            {!state.movements.some((m) => m.itemId === item.id) && (
-              <Empty title="Belum ada pergerakan" />
-            )}
+            <div className="mobile-ledger">
+              {ledger.map(({ movement: m, running }) => (
+                <div className="stock-movement-card" key={m.id}>
+                  <div className="stock-movement-top">
+                    <strong>{m.ref}</strong>
+                    <span>{dateLabel(m.date, true)}</span>
+                  </div>
+                  <p>
+                    {m.reason}
+                    {m.reverses ? " · Reversal" : ""}
+                  </p>
+                  <div className="stock-movement-bottom">
+                    <span
+                      className={m.qty > 0 ? "success-text" : "danger-text"}
+                    >
+                      {m.qty > 0 ? `+${m.qty}` : m.qty}
+                    </span>
+                    <span>
+                      Saldo <strong>{running}</strong>
+                    </span>
+                    <small>{m.actor}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {!ledger.length && <Empty title="Belum ada pergerakan" />}
             <p className="field-hint panel-footnote">
               Saldo berasal dari pergerakan barang dan tidak dapat diedit
               langsung.
@@ -164,88 +202,149 @@ export function Inventory({ path }: { path: string }) {
           </Panel>
         </>
       ) : (
-        <Panel>
-          <div className="toolbar">
-            <Search
-              value={q}
-              onChange={setQ}
-              placeholder="Cari nama barang, SKU, atau merek"
-            />
-            <div className="toolbar-filters">
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                aria-label="Filter kategori"
-              >
-                <option value="">Semua kategori</option>
-                {state.categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                aria-label="Filter saldo"
-              >
-                <option value="">Semua status</option>
-                <option>Normal</option>
-                <option>Menipis</option>
-                <option>Habis</option>
-                <option>Non-stok</option>
-              </select>
+        <>
+          <div className="inventory-overview">
+            <div className="inventory-metric">
+              <span>Barang aktif</span>
+              <strong>{activeCount}</strong>
+              <small>siap dipakai</small>
+            </div>
+            <div className="inventory-metric">
+              <span>Menipis</span>
+              <strong className="amber-text">{lowCount}</strong>
+              <small>segera dipesan</small>
+            </div>
+            <div className="inventory-metric">
+              <span>Habis</span>
+              <strong className="danger-text">{outCount}</strong>
+              <small>perlu ditangani</small>
             </div>
           </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Barang</th>
-                  <th>Stok</th>
-                  <th className="hide-mobile">Minimum</th>
-                  <th>Status</th>
-                  <th className="hide-mobile">Harga jual</th>
-                  <th scope="col">
-                    <span className="sr-only">Tindakan</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((i) => (
-                  <tr key={i.id}>
-                    <td>
-                      <a className="stack-link" href={href(`/stok/${i.id}`)}>
-                        <strong>{i.name}</strong>
-                        <small>
-                          {i.sku} · {i.brand}
-                          {!i.active ? " · Nonaktif" : ""}
-                        </small>
-                      </a>
-                    </td>
-                    <td>
-                      <strong>{i.tracked ? balance(state, i.id) : "Tidak dilacak"}</strong>{" "}
-                      <small>{i.unit}</small>
-                    </td>
-                    <td className="hide-mobile">{i.minimum}</td>
-                    <td>
-                      <Badge>{stockStatus(state, i)}</Badge>
-                    </td>
-                    <td className="hide-mobile">{money(i.price)}</td>
-                    <td>
-                      <a
-                        className="icon-button"
-                        href={href(`/stok/${i.id}`)}
-                        aria-label={`Kartu stok ${i.name}`}
-                      >
-                        <Icon name="chevron" size={17} />
-                      </a>
-                    </td>
+          <Panel className="inventory-panel">
+            <div className="toolbar">
+              <Search
+                value={q}
+                onChange={setQ}
+                placeholder="Cari nama barang, SKU, atau merek"
+              />
+              <div className="toolbar-filters">
+                <select
+                  className="inventory-filter"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  aria-label="Filter kategori"
+                >
+                  <option value="">Semua kategori</option>
+                  {state.categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <select
+                  className="inventory-filter"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  aria-label="Filter saldo"
+                >
+                  <option value="">Semua status</option>
+                  <option>Normal</option>
+                  <option>Menipis</option>
+                  <option>Habis</option>
+                  <option>Non-stok</option>
+                </select>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table className="inventory-table">
+                <thead>
+                  <tr>
+                    <th>Barang</th>
+                    <th>Stok</th>
+                    <th className="hide-mobile">Minimum</th>
+                    <th>Status</th>
+                    <th className="hide-mobile">Harga jual</th>
+                    <th scope="col">
+                      <span className="sr-only">Tindakan</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!rows.length && <Empty />}
-        </Panel>
+                </thead>
+                <tbody>
+                  {rows.map((i) => (
+                    <tr key={i.id}>
+                      <td className="inventory-item-cell">
+                        <a className="stack-link" href={href(`/stok/${i.id}`)}>
+                          <strong>{i.name}</strong>
+                          <small>
+                            {i.sku} · {i.brand}
+                            {!i.active ? " · Nonaktif" : ""}
+                          </small>
+                        </a>
+                      </td>
+                      <td className="inventory-stock-cell">
+                        <strong>
+                          {i.tracked ? balance(state, i.id) : "Tidak dilacak"}
+                        </strong>{" "}
+                        <small>{i.unit}</small>
+                      </td>
+                      <td className="hide-mobile inventory-minimum-cell">
+                        {i.minimum}
+                      </td>
+                      <td className="inventory-status-cell">
+                        <Badge>{stockStatus(state, i)}</Badge>
+                      </td>
+                      <td className="hide-mobile inventory-price-cell">
+                        {money(i.price)}
+                      </td>
+                      <td className="inventory-action-cell">
+                        <a
+                          className="icon-button"
+                          href={href(`/stok/${i.id}`)}
+                          aria-label={`Kartu stok ${i.name}`}
+                        >
+                          <Icon name="chevron" size={17} />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mobile-inventory">
+              {rows.map((i) => (
+                <a
+                  key={i.id}
+                  href={href(`/stok/${i.id}`)}
+                  className="inventory-card"
+                >
+                  <div className="inventory-card-top">
+                    <span className="inventory-card-id">
+                      <strong>{i.name}</strong>
+                      <small>
+                        {i.sku} · {i.brand}
+                        {!i.active ? " · Nonaktif" : ""}
+                      </small>
+                    </span>
+                    <Badge>{stockStatus(state, i)}</Badge>
+                  </div>
+                  <div className="inventory-card-bottom">
+                    <span>
+                      <small>Stok</small>
+                      <strong>
+                        {i.tracked
+                          ? `${balance(state, i.id)} ${i.unit}`
+                          : "Tidak dilacak"}
+                      </strong>
+                    </span>
+                    <span>
+                      <small>Harga jual</small>
+                      <strong>{money(i.price)}</strong>
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+            {!rows.length && <Empty />}
+          </Panel>
+        </>
       )}
       {modal && item && (
         <FormModal
@@ -329,6 +428,7 @@ export function ItemEditor({ id }: { id?: string }) {
       back={id ? `/stok/${id}` : "/stok"}
     >
       <form
+        className="item-form"
         onSubmit={(e) => {
           e.preventDefault();
           action(() => {
@@ -339,7 +439,7 @@ export function ItemEditor({ id }: { id?: string }) {
           });
         }}
       >
-        <Panel title="Informasi suku cadang">
+        <Panel className="item-form-panel" title="Informasi suku cadang">
           <div className="form-grid">
             <Field
               label="SKU / kode"
@@ -485,7 +585,7 @@ export function Suppliers() {
         </Button>
       }
     >
-      <Panel>
+      <Panel className="supplier-panel">
         <div className="toolbar">
           <Search
             value={q}
@@ -494,7 +594,7 @@ export function Suppliers() {
           />
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="suppliers-table">
             <thead>
               <tr>
                 <th>Supplier</th>
@@ -532,6 +632,32 @@ export function Suppliers() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="mobile-suppliers">
+          {rows.map((s) => (
+            <div className="supplier-card" key={s.id}>
+              <div className="supplier-card-top">
+                <span className="supplier-card-id">
+                  <strong>{s.name}</strong>
+                  <small>{s.address}</small>
+                </span>
+                <Badge>{s.active ? "Aktif" : "Nonaktif"}</Badge>
+              </div>
+              <div className="supplier-card-bottom">
+                <span>{s.contact || "Belum dicatat"}</span>
+                <button
+                  className="icon-button"
+                  onClick={() => {
+                    setEditing(s);
+                    setOpen(true);
+                  }}
+                  aria-label={`Ubah ${s.name}`}
+                >
+                  <Icon name="edit" size={17} />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
         {!rows.length && <Empty />}
       </Panel>
@@ -602,44 +728,81 @@ export function Purchasing({ path }: { path: string }) {
         )
       }
     >
-      <Panel title="Penerimaan supplier">
+      <Panel className="receipt-panel" title="Penerimaan supplier">
         {state.receipts.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Dokumen</th>
-                  <th>Supplier</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.receipts.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <a
-                        className="stack-link"
-                        href={href(`/penerimaan/${r.id}`)}
-                      >
-                        <strong>{r.id}</strong>
-                        <small>{dateLabel(r.date)}</small>
-                      </a>
-                    </td>
-                    <td>
-                      {state.suppliers.find((s) => s.id === r.supplierId)?.name}
-                    </td>
-                    <td>
-                      {money(r.lines.reduce((n, l) => n + l.cost * l.qty, 0))}
-                    </td>
-                    <td>
-                      <Badge>{r.status}</Badge>
-                    </td>
+          <>
+            <div className="table-wrap">
+              <table className="receipts-table">
+                <thead>
+                  <tr>
+                    <th>Dokumen</th>
+                    <th>Supplier</th>
+                    <th>Total</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {state.receipts.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <a
+                          className="stack-link"
+                          href={href(`/penerimaan/${r.id}`)}
+                        >
+                          <strong>{r.id}</strong>
+                          <small>{dateLabel(r.date)}</small>
+                        </a>
+                      </td>
+                      <td>
+                        {
+                          state.suppliers.find((s) => s.id === r.supplierId)
+                            ?.name
+                        }
+                      </td>
+                      <td>
+                        {money(
+                          r.lines.reduce((n, l) => n + l.cost * l.qty, 0),
+                        )}
+                      </td>
+                      <td>
+                        <Badge>{r.status}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mobile-receipts">
+              {state.receipts.map((r) => (
+                <a
+                  key={r.id}
+                  href={href(`/penerimaan/${r.id}`)}
+                  className="receipt-card"
+                >
+                  <div className="receipt-card-top">
+                    <span className="receipt-card-id">
+                      <strong>{r.id}</strong>
+                      <small>{dateLabel(r.date)}</small>
+                    </span>
+                    <Badge>{r.status}</Badge>
+                  </div>
+                  <div className="receipt-card-bottom">
+                    <span>
+                      {
+                        state.suppliers.find((s) => s.id === r.supplierId)
+                          ?.name
+                      }
+                    </span>
+                    <strong>
+                      {money(
+                        r.lines.reduce((n, l) => n + l.cost * l.qty, 0),
+                      )}
+                    </strong>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </>
         ) : (
           <Empty
             title="Belum ada penerimaan"
@@ -719,10 +882,14 @@ function ReceiptEditor({ id }: { id?: string }) {
       title="Penerimaan barang"
       subtitle={value.id}
       back="/penerimaan"
-      action={<Badge>{value.status}</Badge>}
+      action={
+        <span className="receipt-status-chip">
+          <Badge>{value.status}</Badge>
+        </span>
+      }
     >
-      <div className="two-column">
-        <Panel title="Informasi penerimaan">
+      <div className="two-column receipt-editor-grid">
+        <Panel className="receipt-info-panel" title="Informasi penerimaan">
           <div className="form-stack">
             <Select
               label="Supplier"
@@ -759,7 +926,7 @@ function ReceiptEditor({ id }: { id?: string }) {
             </a>
           </div>
         </Panel>
-        <Panel title="Ringkasan">
+        <Panel className="receipt-summary-panel" title="Ringkasan">
           <dl>
             <dt>Jumlah baris</dt>
             <dd>{value.lines.length} barang</dd>
@@ -776,8 +943,8 @@ function ReceiptEditor({ id }: { id?: string }) {
           </p>
         </Panel>
       </div>
-      <Panel title="Barang diterima">
-        <div className="receipt-lines">
+      <Panel className="receipt-lines-panel" title="Barang diterima">
+        <div className="receipt-lines receipt-editor-lines">
           {value.lines.map((l, i) => {
             const item = state.items.find((x) => x.id === l.itemId)!;
             return (
@@ -868,7 +1035,7 @@ function ReceiptEditor({ id }: { id?: string }) {
       </Panel>
       <ErrorMessage error={error} />
       {!closed && (
-        <div className="form-actions">
+        <div className="form-actions receipt-actions">
           <Button variant="secondary" onClick={() => action(() => save(false))}>
             Simpan draft
           </Button>
