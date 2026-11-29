@@ -827,37 +827,66 @@ export function Controls() {
       })),
   ];
   const selected = state.transactions.find((t) => t.id === id);
+  const pendingRefunds = state.refunds.filter(
+    (r) => r.status === "Refund Pending",
+  ).length;
+  const activeTransactions = state.transactions.filter(
+    (t) => t.status !== "Batal",
+  ).length;
   return (
     <Page
       title="Persetujuan & kontrol"
       subtitle="Tindakan penting, tetap dapat ditelusuri."
     >
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        options={[
-          { id: "discount", label: "Diskon", count: pending.length },
-          { id: "transactions", label: "Pembatalan & koreksi" },
-          {
-            id: "refund",
-            label: "Refund",
-            count: state.refunds.filter((r) => r.status === "Refund Pending")
-              .length,
-          },
-        ]}
-      />
+      <div className="control-overview">
+        <div className="control-metric">
+          <span>Diskon menunggu</span>
+          <strong>{pending.length}</strong>
+          <small>perlu keputusan owner</small>
+        </div>
+        <div className="control-metric">
+          <span>Refund tertunda</span>
+          <strong className="amber-text">{pendingRefunds}</strong>
+          <small>menunggu catatan dana</small>
+        </div>
+        <div className="control-metric">
+          <span>Transaksi aktif</span>
+          <strong>{activeTransactions}</strong>
+          <small>dapat dibatalkan atau dikoreksi</small>
+        </div>
+      </div>
+      <div className="control-tabs">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: "discount", label: "Diskon", count: pending.length },
+            { id: "transactions", label: "Pembatalan & koreksi" },
+            {
+              id: "refund",
+              label: "Refund",
+              count: pendingRefunds,
+            },
+          ]}
+        />
+      </div>
       {tab === "discount" && (
-        <Panel title="Menunggu persetujuan">
+        <Panel className="control-panel" title="Menunggu persetujuan">
           {pending.map((d) => (
-            <div className="list-row" key={d.id}>
-              <span>
+            <div className="list-row control-approval-row" key={d.id}>
+              <span className="control-approval-info">
                 <strong>{d.id}</strong>
                 <small>{d.discount.reason}</small>
                 <small>
                   Diskon {money(d.discount.amount)} · total {money(d.amount)}
                 </small>
               </span>
-              <div className="inline">
+              <span className="control-approval-amount">
+                <small>Diskon diajukan</small>
+                <strong>{money(d.discount.amount)}</strong>
+                <Badge>Menunggu</Badge>
+              </span>
+              <div className="control-approval-actions">
                 <Button
                   variant="secondary"
                   onClick={() => {
@@ -889,9 +918,9 @@ export function Controls() {
         </Panel>
       )}
       {tab === "transactions" && (
-        <Panel title="Pembatalan & koreksi transaksi">
+        <Panel className="control-panel control-table-panel" title="Pembatalan & koreksi transaksi">
           <div className="table-wrap">
-            <table>
+            <table className="control-table">
               <thead>
                 <tr>
                   <th>Transaksi</th>
@@ -905,13 +934,15 @@ export function Controls() {
                   .filter((t) => t.status !== "Batal")
                   .map((t) => (
                     <tr key={t.id}>
-                      <td>
-                        <a href={href(`/transaksi/${t.id}`)}>{t.id}</a>
-                        <small className="block muted">{t.kind}</small>
+                      <td className="control-id-cell">
+                        <a className="stack-link" href={href(`/transaksi/${t.id}`)}>
+                          <strong>{t.id}</strong>
+                          <small>{t.kind}</small>
+                        </a>
                       </td>
-                      <td>{money(total(t))}</td>
-                      <td>{t.method}</td>
-                      <td>
+                      <td className="control-amount-cell">{money(total(t))}</td>
+                      <td className="control-method-cell">{t.method}</td>
+                      <td className="control-action-cell">
                         <div className="inline">
                           <Button
                             variant="ghost"
@@ -944,20 +975,68 @@ export function Controls() {
               </tbody>
             </table>
           </div>
+          <div className="mobile-controls">
+            {state.transactions
+              .filter((t) => t.status !== "Batal")
+              .map((t) => (
+                <div className="control-card" key={t.id}>
+                  <div className="control-card-top">
+                    <span className="control-card-id">
+                      <a href={href(`/transaksi/${t.id}`)}>{t.id}</a>
+                      <small>{t.kind} · {t.method}</small>
+                    </span>
+                    <Badge>{t.paymentStatus}</Badge>
+                  </div>
+                  <div className="control-card-bottom">
+                    <span>
+                      <small>Total</small>
+                      <strong>{money(total(t))}</strong>
+                    </span>
+                    <div className="control-card-actions">
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setId(t.id);
+                          setModal("cancel");
+                        }}
+                      >
+                        Batalkan
+                      </Button>
+                      {t.status === 'Final' && <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setId(t.id);
+                          setLines(
+                            structuredClone(t.lines).map((line) => ({
+                              ...line,
+                              used: false,
+                            })),
+                          );
+                          setModal("correct");
+                        }}
+                      >
+                        Koreksi
+                      </Button>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
         </Panel>
       )}
       {tab === "refund" && (
-        <Panel title="Pengembalian dana">
+        <Panel className="control-panel" title="Pengembalian dana">
           {state.refunds.map((r) => (
-            <div className="list-row" key={r.id}>
-              <span>
+            <div className="list-row control-refund-row" key={r.id}>
+              <span className="control-refund-info">
                 <strong>{r.id}</strong>
                 <small>
                   {r.txId} · {r.method}
                 </small>
                 <small>{r.reason}</small>
               </span>
-              <span>
+              <span className="control-refund-amount">
+                <small>Nominal</small>
                 <strong>{money(r.amount)}</strong>
                 <Badge>{r.status}</Badge>
               </span>

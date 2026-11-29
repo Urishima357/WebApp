@@ -1487,12 +1487,89 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .audit-event time { flex: 1 1 auto; margin-left: 48px; text-align: right; }
   .audit-event-detail { margin: 0 12px 12px; }
 }
+
+/* Kontrol: keputusan penting tampil sebagai kartu */
+.control-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.control-metric { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.control-metric > span { font-size: 12px; color: var(--muted); }
+.control-metric strong { font: 600 30px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.control-metric small { font-size: 11px; color: var(--muted); }
+.control-tabs > .tabs { gap: 6px; margin-bottom: 24px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.control-tabs > .tabs button { flex: 0 0 auto; min-height: 38px; padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.control-tabs > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.control-tabs > .tabs .tab-indicator { display: none; }
+.control-panel { padding: 12px 20px 20px; border-radius: var(--radius-card-lg); }
+.control-panel > .list-row { align-items: flex-start; gap: 16px; padding: 16px 16px 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+.control-panel > .list-row + .list-row { margin-top: 10px; }
+.control-panel > .list-row:hover { border-color: var(--copper-light); }
+.control-approval-row, .control-refund-row { position: relative; }
+.control-approval-row::before, .control-refund-row::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+.control-approval-info, .control-refund-info { display: flex; flex: 1 1 200px; flex-direction: column; gap: 3px; min-width: 0; }
+.control-approval-info strong, .control-refund-info strong { font: 600 17px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.control-approval-info small, .control-refund-info small { font-size: 11px; overflow-wrap: anywhere; }
+.control-approval-amount, .control-refund-amount { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 4px; }
+.control-approval-amount small, .control-refund-amount small { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.control-approval-amount strong, .control-refund-amount strong { color: var(--copper); font: 600 18px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.control-approval-amount .badge, .control-refund-amount .badge { border-radius: 999px; }
+.control-approval-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.control-panel > .list-row .button { min-height: 40px; padding: 9px 14px; }
+.control-table-panel { padding: 0; overflow: hidden; }
+.control-table-panel > .table-wrap { padding: 0 8px 8px; }
+.control-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.control-table td, .control-table th { padding-top: 15px; padding-bottom: 15px; }
+.control-table tbody tr { transition: background-color 180ms var(--ease); }
+.control-table tbody tr:hover td { background: var(--canvas); }
+.control-table .control-id-cell .stack-link { min-width: 0; }
+.control-table .control-method-cell { color: var(--muted); font-size: 13px; }
+.control-table .control-amount-cell { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.control-table .control-action-cell { text-align: right; }
+.control-table .control-action-cell .inline { justify-content: flex-end; }
+.control-table .control-action-cell .button { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+.mobile-controls { display: none; }
+@media (max-width: 1000px) {
+  .control-metric strong { font-size: 26px; }
+}
+@media (max-width: 760px) {
+  .control-overview { gap: 6px; margin-bottom: 18px; }
+  .control-metric { padding: 10px; }
+  .control-metric strong { font-size: 24px; }
+  .control-metric small { font-size: 10px; }
+  .control-tabs > .tabs { margin-bottom: 18px; }
+  .control-panel { padding: 10px 14px 14px; border-radius: var(--radius-card); }
+  .control-panel > .list-row { flex-wrap: wrap; padding: 12px 12px 12px 16px; }
+  .control-approval-info, .control-refund-info { flex: 1 1 100%; }
+  .control-approval-amount, .control-refund-amount { align-items: flex-start; flex: 1 1 auto; }
+  .control-approval-actions { width: 100%; }
+  .control-approval-actions .button { flex: 1; }
+  .control-table-panel { border-radius: var(--radius-card); }
+  .control-table-panel > .table-wrap { display: none; }
+  .mobile-controls { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .control-card { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+  .control-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .control-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .control-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .control-card-id a { color: var(--copper); font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .control-card-id small { color: var(--muted); font-size: 11px; }
+  .control-card-top .badge { flex: 0 0 auto; max-width: 140px; border-radius: 999px; }
+  .control-card-bottom { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .control-card-bottom > span { display: flex; flex-direction: column; gap: 2px; }
+  .control-card-bottom small { color: var(--muted); font-size: 10px; }
+  .control-card-bottom strong { color: var(--copper); font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+  .control-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .control-card-actions .button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+  .control-refund-row > .button { width: 100%; }
+}
+@media (max-width: 390px) {
+  .control-card-bottom { flex-direction: column; align-items: flex-start; }
+  .control-card-actions { width: 100%; }
+  .control-card-actions .button { flex: 1; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }
