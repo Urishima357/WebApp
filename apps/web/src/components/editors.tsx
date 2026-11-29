@@ -185,7 +185,16 @@ export function LineEditor({
     ...state.items
       .filter((i) => i.active)
       .map((i) => ({ ...i, kind: "item" as const })),
-  ].filter((x) => x.name.toLowerCase().includes(search.toLowerCase()));
+    ].filter((x) => {
+      const keyword = search.trim().toLowerCase();
+
+      const searchableText =
+        x.kind === "item"
+          ? `${x.name} ${x.sku} ${x.brand}`
+          : x.name;
+
+      return searchableText.toLowerCase().includes(keyword);
+    });
   return (
     <>
       <div className="line-list">
@@ -199,12 +208,12 @@ export function LineEditor({
             : "Jasa servis"}
         </small>
 
-        {service && l.kind === "item" && !l.used && (() => {
+        {l.kind === "item" && !l.used && (() => {
           const item = state.items.find(
             (i) => i.id === l.ref
           );
 
-          if (!item) return null;
+          if (!item || !item.tracked) return null;
 
           const stock = balance(state, item.id);
 
@@ -324,10 +333,32 @@ export function LineEditor({
             onChange={(e) => setSearch(e.target.value)}
           />
           <div className="picker-list">
+            {catalog.length === 0 && (
+              <div
+                style={{
+                  textAlign: "center",
+                  padding: "24px 12px",
+                }}
+              >
+                <Icon name="search" size={28} />
+                <p>
+                  <strong>Jasa atau barang tidak ditemukan</strong>
+                </p>
+                <small>
+                  Coba gunakan nama, SKU, atau merek lain.
+                </small>
+              </div>
+            )}
             {catalog.map((record) => (
               <button
                 type="button"
                 key={`${record.kind}-${record.id}`}
+                disabled={
+                  !service &&
+                  record.kind === "item" &&
+                  record.tracked &&
+                  balance(state, record.id) <= 0
+                }
                 onClick={() => {
                   onChange([...lines, catalogLine(record, record.kind)]);
                   setPicker(false);
@@ -335,6 +366,11 @@ export function LineEditor({
               >
                 <span>
                   <strong>{record.name}</strong>
+                  {record.kind === "item" && (
+                    <small>
+                      {record.sku} · {record.brand}
+                    </small>
+                  )}
                   <small
                     style={{
                       color:

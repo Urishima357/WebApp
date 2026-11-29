@@ -25,6 +25,7 @@ import {
   LineEditor,
 } from "../components/editors.tsx";
 import {
+  balance,
   dateLabel,
   maySeeTransaction,
   methods,
@@ -288,17 +289,41 @@ export function PointOfSale() {
   return (
     <Page title="Penjualan barang" subtitle={value.id} back="/transaksi">
       <form
-        className="transaction-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          action(() => {
-            run({ type: "transaction", value });
-            setDirty(false);
-            notify("Draft penjualan tersimpan. Stok belum dipotong.");
-            go(`/pembayaran/${value.id}`);
-          });
-        }}
-      >
+  className="transaction-form"
+  onSubmit={(e) => {
+    e.preventDefault();
+    action(() => {
+      for (const line of value.lines) {
+        if (line.kind !== "item") continue;
+
+        const item = state.items.find(
+          (i) => i.id === line.ref
+        );
+
+        if (!item || !item.tracked) continue;
+
+        const available = balance(state, item.id);
+
+        const requested = value.lines
+          .filter(
+            (l) => l.kind === "item" && l.ref === item.id
+          )
+          .reduce((sum, l) => sum + l.qty, 0);
+
+        if (requested > available) {
+          throw new Error(
+            `Stok ${item.name} tidak cukup. Tersedia ${available} ${item.unit}. Kurangi jumlah barang terlebih dahulu.`
+          );
+        }
+      }
+
+      run({ type: "transaction", value });
+      setDirty(false);
+      notify("Draft penjualan tersimpan. Stok belum dipotong.");
+      go(`/pembayaran/${value.id}`);
+    });
+  }}
+>
         <div className="detail-columns">
           <Panel className="transaction-lines-panel" title="Barang yang dijual">
             <LineEditor

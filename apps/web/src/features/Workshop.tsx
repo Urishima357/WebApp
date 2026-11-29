@@ -27,6 +27,7 @@ import {
   PhotoUpload,
 } from "../components/editors.tsx";
 import {
+  balance,
   dateLabel,
   documentId,
   money,
@@ -536,32 +537,52 @@ function WorkDetail({ id }: { id: string }) {
             {!editing &&
               !readonly &&
               w.lines.some((l) => l.kind === "item") && (
-                <div className="parts-use">
+               <div className="parts-use">
                   <h3>Pemakaian barang</h3>
                   {w.lines
                     .filter((l) => l.kind === "item")
-                    .map((l) => (
-                      <div className="list-row" key={l.id}>
-                        <span>
-                          <strong>{l.name}</strong>
-                          <small>
-                            {l.used
-                              ? "Stok sudah dipotong saat dikonfirmasi"
-                              : "Belum dikonfirmasi"}
-                          </small>
-                        </span>
-                        <Button
-                          variant="secondary"
-                          disabled={!l.used && w.status !== "Dikerjakan"}
-                          onClick={() => {
-                            setLineId(l.id);
-                            setModal(l.used ? "return" : "use");
-                          }}
-                        >
-                          {l.used ? "Kembalikan" : "Konfirmasi"}
-                        </Button>
-                      </div>
-                    ))}
+                    .map((l) => {
+                      const item = state.items.find((i) => i.id === l.ref);
+                      const available = item ? balance(state, item.id) : 0;
+
+                      const insufficient =
+                        !l.used &&
+                        item?.tracked === true &&
+                        available < l.qty;
+
+                      return (
+                        <div className="list-row" key={l.id}>
+                          <span>
+                            <strong>{l.name}</strong>
+                            <small>
+                              {l.used
+                                ? "Stok sudah dipotong saat dikonfirmasi"
+                                : "Belum dikonfirmasi"}
+                            </small>
+
+                            {insufficient && (
+                              <small style={{ color: "#B43E35" }}>
+                                Stok tidak cukup · Tersedia {available} {item?.unit}
+                              </small>
+                            )}
+                          </span>
+
+                          <Button
+                            variant="secondary"
+                            disabled={
+                              !l.used &&
+                              (w.status !== "Dikerjakan" || insufficient)
+                            }
+                            onClick={() => {
+                              setLineId(l.id);
+                              setModal(l.used ? "return" : "use");
+                            }}
+                          >
+                            {l.used ? "Kembalikan" : "Konfirmasi"}
+                          </Button>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
           </Panel>
@@ -732,7 +753,9 @@ function WorkDetail({ id }: { id: string }) {
             )}
             {["Menunggu Persetujuan", "Menunggu Barang"].includes(w.status) && (
               <Button onClick={() => changeStatus("Dikerjakan")}>
-                Mulai pengerjaan
+                {w.status === "Menunggu Barang"
+                  ? "Lanjutkan pengerjaan"
+                  : "Mulai pengerjaan"}
               </Button>
             )}
             {w.status === "Dikerjakan" && (

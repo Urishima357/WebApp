@@ -1610,4 +1610,25 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .invoice-header, .invoice-footer, .invoice tr { break-inside: avoid; }
   .invoice :is(p, span, small, td, th, strong) { color: #333 !important; }
   .main-content:not(:has(.invoice)) { display: none; }
+  /* Numeric input UX */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+}
+/* Owner dashboard - Work order readability */
+.workbench-jobs table th:first-child,
+.workbench-jobs table td:first-child {
+  white-space: nowrap;
+  min-width: 120px;
+}
+
+.workbench-jobs table td {
+  vertical-align: middle;
 }

@@ -20,6 +20,7 @@ export function Customers({ path }: { path: string }) {
   const { state, run, notify } = useStore();
   const [q, setQ] = useState("");
   const [modal, setModal] = useState("");
+  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [editing, setEditing] = useState<Customer | null>(null);
   const [contact, setContact] = useState("");
   const canWorkshop = useCan("workshop");
@@ -74,7 +75,10 @@ export function Customers({ path }: { path: string }) {
               <Button
                 variant="secondary"
                 icon="plus"
-                onClick={() => setModal("vehicle")}
+                onClick={() => {
+                  setEditingVehicle(null);
+                  setModal("vehicle");
+                }}
               >
                 Tambah motor
               </Button>
@@ -98,7 +102,17 @@ export function Customers({ path }: { path: string }) {
                     <small>{v.id}</small>
                   </span>
                   <span className="customer-motor-action">
-                    <Badge>{v.status}</Badge>
+                    <Badge>Milik Pelanggan</Badge>
+                    <Button
+                      variant="secondary"
+                      icon="edit"
+                      onClick={() => {
+                        setEditingVehicle(v);
+                        setModal("vehicle");
+                      }}
+                    >
+                      Ubah motor
+                    </Button>
                     {canWorkshop && (
                       <LinkButton secondary to="/bengkel/baru">
                         Buat WO
@@ -293,18 +307,18 @@ export function Customers({ path }: { path: string }) {
       )}
       {modal === "vehicle" && selected && (
         <FormModal
-          title="Tambah motor pelanggan"
-          onClose={() => setModal("")}
+          title={
+            editingVehicle
+              ? "Ubah motor pelanggan"
+              : "Tambah motor pelanggan"
+          }
+          onClose={() => {
+            setModal("");
+            setEditingVehicle(null);
+          }}
           onSubmit={(data) => {
             const v: Vehicle = {
               id: `VEH-${uid().slice(0, 8)}`,
-              brand: String(data.get("brand")),
-              model: String(data.get("model")),
-              plate: String(data.get("plate")).toUpperCase(),
-              year: String(data.get("year")),
-              color: String(data.get("color")),
-              chassis: String(data.get("chassis")).toUpperCase(),
-              engine: String(data.get("engine")).toUpperCase(),
               customerId: selected.id,
               showroom: false,
               status: "Terjual",
@@ -314,29 +328,85 @@ export function Customers({ path }: { path: string }) {
               photos: [],
               reservedFor: "",
               reservedAt: "",
+
+              ...(editingVehicle ?? {}),
+
+              brand: String(data.get("brand")).trim(),
+              model: String(data.get("model")).trim(),
+              plate: String(data.get("plate")).trim().toUpperCase(),
+              year: String(data.get("year")),
+              color: String(data.get("color")).trim(),
+              chassis: String(data.get("chassis")).trim().toUpperCase(),
+              engine: String(data.get("engine")).trim().toUpperCase(),
             };
+
             run({ type: "vehicle", value: v });
-            notify("Motor pelanggan tersimpan.");
+
+            notify(
+              editingVehicle
+                ? "Data motor berhasil diperbarui."
+                : "Motor pelanggan tersimpan."
+            );
           }}
         >
           <div className="form-grid customer-vehicle-grid">
-            <Field label="Merek" name="brand" required maxLength={80} />
-            <Field label="Model / tipe" name="model" required maxLength={100} />
-            <Field label="Pelat (opsional)" name="plate" maxLength={20} />
+            <Field
+              label="Merek"
+              name="brand"
+              required
+              maxLength={80}
+              defaultValue={editingVehicle?.brand ?? ""}
+            />
+
+            <Field
+              label="Model / tipe"
+              name="model"
+              required
+              maxLength={100}
+              defaultValue={editingVehicle?.model ?? ""}
+            />
+
+            <Field
+              label="Pelat (opsional)"
+              name="plate"
+              maxLength={20}
+              defaultValue={editingVehicle?.plate ?? ""}
+            />
+
             <Field
               label="Tahun (opsional)"
               name="year"
               type="number"
               min={1900}
               max={new Date().getFullYear() + 1}
+              defaultValue={editingVehicle?.year ?? ""}
             />
-            <Field label="Warna" name="color" />
-            <Field label="Nomor rangka" name="chassis" maxLength={60} />
-            <Field label="Nomor mesin" name="engine" maxLength={60} />
+
+            <Field
+              label="Warna"
+              name="color"
+              defaultValue={editingVehicle?.color ?? ""}
+            />
+
+            <Field
+              label="Nomor rangka"
+              name="chassis"
+              maxLength={60}
+              defaultValue={editingVehicle?.chassis ?? ""}
+            />
+
+            <Field
+              label="Nomor mesin"
+              name="engine"
+              maxLength={60}
+              defaultValue={editingVehicle?.engine ?? ""}
+            />
           </div>
+
           <p className="field-hint">
-            Cari motor yang sudah ada sebelum membuat identitas baru. Nomor
-            rangka dan mesin yang terisi harus unik.
+            {editingVehicle
+              ? "Perubahan data tidak membuat identitas motor baru."
+              : "Cari motor yang sudah ada sebelum membuat identitas baru. Nomor rangka dan mesin yang terisi harus unik."}
           </p>
         </FormModal>
       )}

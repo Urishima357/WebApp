@@ -66,15 +66,34 @@ export function Field({
   label,
   hint,
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  hint?: string;
+}) {
   const id = useId();
+  const isNumber = props.type === "number";
+
   return (
     <label className="field" htmlFor={id}>
       <span>
         {label}
-        {props.required && <span className="required"> *</span>}
+        {props.required && (
+          <span className="required"> *</span>
+        )}
       </span>
-      <input id={id} {...props} />
+
+      <input
+        id={id}
+        {...props}
+        onFocus={(e) => {
+          if (isNumber && e.currentTarget.value === "0") {
+            e.currentTarget.select();
+          }
+
+          props.onFocus?.(e);
+        }}
+      />
+
       {hint && <small>{hint}</small>}
     </label>
   );
