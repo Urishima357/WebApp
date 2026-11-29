@@ -1372,12 +1372,85 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 @media (max-width: 390px) {
   .customer-card-bottom { flex-direction: column; align-items: flex-start; }
 }
+
+/* Laporan: filter tenang, angka jelas, tabel berubah jadi kartu di HP */
+.report-filter-panel { padding: 0; margin-bottom: 24px; border-radius: var(--radius-card-lg); }
+.report-filter { margin: 0; padding: 18px 20px; gap: 14px; align-items: flex-end; }
+.report-filter .search { flex: 1 1 240px; min-width: 0; min-height: 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.report-filter-panel .field { width: 180px; }
+.report-filter-panel .field input { min-height: 42px; border-radius: 12px; background: var(--canvas); }
+.report-filter > .button { min-height: 42px; border-radius: 12px; }
+.report-tabs > .tabs { gap: 6px; margin-bottom: 24px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.report-tabs > .tabs button { flex: 0 0 auto; min-height: 38px; padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.report-tabs > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.report-tabs > .tabs .tab-indicator { display: none; }
+.report-metrics { gap: 12px; margin-bottom: 24px; }
+.report-metrics .report-metric { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.report-metric > span { font-size: 12px; color: var(--muted); }
+.report-metric .stat-money, .report-metric .stat-number { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-size: 32px; letter-spacing: -.02em; }
+.report-metric .stat-money { color: var(--copper); }
+.report-metric > small { font-size: 11px; }
+.report-table-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.report-table-panel > .toolbar { margin: 0; padding: 16px 20px 12px; }
+.report-table-panel .toolbar select { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.report-table-panel .table-wrap { padding: 0 8px 8px; }
+.report-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.report-table td, .report-table th { padding-top: 15px; padding-bottom: 15px; }
+.report-table tbody tr { transition: background-color 180ms var(--ease); }
+.report-table tbody tr:hover td { background: var(--canvas); }
+.report-table .report-id-cell .stack-link { min-width: 0; }
+.report-table .report-method-cell, .report-table .report-secondary-cell { color: var(--muted); font-size: 13px; }
+.report-table .report-amount-cell { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.report-table .report-status-cell .badge { border-radius: 999px; }
+.report-receipt-panel .report-receipt-row { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+.report-receipt-panel .report-receipt-row + .report-receipt-row { margin-top: 10px; }
+.report-receipt-row > strong { color: var(--copper); font-variant-numeric: tabular-nums; }
+.report-receipt-row .badge { border-radius: 999px; }
+.mobile-report { display: none; }
+@media (max-width: 1000px) {
+  .report-filter-panel .field { width: 160px; }
+  .report-metric .stat-money, .report-metric .stat-number { font-size: 27px; }
+}
+@media (max-width: 760px) {
+  .report-filter-panel { margin-bottom: 18px; border-radius: var(--radius-card); }
+  .report-filter { padding: 14px; gap: 12px; }
+  .report-filter .search { flex-basis: 100%; }
+  .report-filter-panel .field { width: calc(50% - 6px); }
+  .report-filter > .button { width: 100%; }
+  .report-tabs > .tabs { margin-bottom: 18px; }
+  .report-metrics { grid-template-columns: 1fr; gap: 8px; margin-bottom: 18px; }
+  .report-metrics .report-metric { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 12px; }
+  .report-metric > small { display: none; }
+  .report-metric .stat-money, .report-metric .stat-number { font-size: 25px; text-align: right; }
+  .report-table-panel { border-radius: var(--radius-card); }
+  .report-table-panel > .toolbar { padding: 14px; }
+  .report-table-panel .table-wrap { display: none; }
+  .mobile-report { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .report-card { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); transition: border-color 180ms var(--ease); }
+  .report-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .report-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .report-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .report-card-id strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .report-card-id small { color: var(--muted); font-size: 11px; }
+  .report-card-top .badge { flex: 0 0 auto; max-width: 140px; border-radius: 999px; }
+  .report-card-bottom { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .report-card-bottom > span { display: flex; flex-direction: column; gap: 2px; }
+  .report-card-bottom small { color: var(--muted); font-size: 10px; }
+  .report-card-bottom strong { font: 600 16px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .report-card-bottom > span:last-child strong { color: var(--copper); }
+  .report-movement-card .report-card-top > span:last-child { font: 600 18px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+  .report-receipt-panel .report-receipt-row { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .report-receipt-row > strong, .report-receipt-row .badge { margin-left: 0; }
+}
+@media (max-width: 390px) {
+  .report-card-bottom { flex-direction: column; align-items: flex-start; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }

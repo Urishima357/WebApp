@@ -64,60 +64,80 @@ export function Reports() {
   const paid = filtered.filter(
     (t) => t.status === "Final" && t.paymentStatus === "Paid",
   );
+  const stockRows = state.items.filter((i) =>
+    `${i.name} ${i.sku}`.toLowerCase().includes(q.toLowerCase()),
+  );
+  const receiptRows = state.receipts.filter((r) => within(r.date));
+  const movementRows = state.movements
+    .filter(
+      (m) =>
+        within(m.date) &&
+        `${m.ref} ${m.reason}`.toLowerCase().includes(q.toLowerCase()),
+    )
+    .slice()
+    .reverse();
   return (
     <Page
       title="Laporan operasional"
       subtitle="Ringkasan yang dapat ditelusuri, bukan laporan akuntansi."
     >
-      <div className="report-filter">
-        <Search value={q} onChange={setQ} placeholder="Cari nomor referensi" />
-        <Field
-          label="Dari tanggal"
-          type="date"
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
+      <Panel className="report-filter-panel">
+        <div className="report-filter">
+          <Search
+            value={q}
+            onChange={setQ}
+            placeholder="Cari nomor referensi"
+          />
+          <Field
+            label="Dari tanggal"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Field
+            label="Sampai tanggal"
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setQ("");
+              setFrom("");
+              setTo("");
+              setStatus("");
+              setKind("");
+            }}
+          >
+            Reset
+          </Button>
+        </div>
+      </Panel>
+      <div className="report-tabs">
+        <Tabs
+          options={[
+            { id: "transactions", label: "Transaksi" },
+            { id: "reconciliation", label: "Rekonsiliasi" },
+            { id: "stock", label: "Stok" },
+            { id: "receipt", label: "Barang masuk" },
+            { id: "usage", label: "Pemakaian" },
+          ]}
+          value={tab}
+          onChange={setTab}
         />
-        <Field
-          label="Sampai tanggal"
-          type="date"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-        />
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setQ("");
-            setFrom("");
-            setTo("");
-            setStatus("");
-            setKind("");
-          }}
-        >
-          Reset
-        </Button>
       </div>
-      <Tabs
-        options={[
-          { id: "transactions", label: "Transaksi" },
-          { id: "reconciliation", label: "Rekonsiliasi" },
-          { id: "stock", label: "Stok" },
-          { id: "receipt", label: "Barang masuk" },
-          { id: "usage", label: "Pemakaian" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
       {["transactions", "reconciliation"].includes(tab) && (
         <>
           <div className="report-metrics">
-            <Panel>
+            <Panel className="report-metric">
               <span>Pendapatan final</span>
               <strong className="stat-money">
                 {money(paid.reduce((n, t) => n + total(t), 0))}
               </strong>
               <small>{paid.length} transaksi lunas</small>
             </Panel>
-            <Panel>
+            <Panel className="report-metric">
               <span>Menunggu pembayaran</span>
               <strong className="stat-number">
                 {
@@ -129,7 +149,7 @@ export function Reports() {
               </strong>
               <small>Tidak termasuk pendapatan</small>
             </Panel>
-            <Panel>
+            <Panel className="report-metric">
               <span>Refund tertunda</span>
               <strong className="stat-money">
                 {money(
@@ -141,9 +161,10 @@ export function Reports() {
               <small>Catatan pengembalian dana</small>
             </Panel>
           </div>
-          <Panel>
+          <Panel className="report-table-panel">
             <div className="toolbar">
               <select
+                className="report-filter-select"
                 aria-label="Filter domain"
                 value={kind}
                 onChange={(e) => setKind(e.target.value)}
@@ -154,6 +175,7 @@ export function Reports() {
                 <option>Motor</option>
               </select>
               <select
+                className="report-filter-select"
                 aria-label="Status pembayaran"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
@@ -167,7 +189,7 @@ export function Reports() {
               </select>
             </div>
             <div className="table-wrap">
-              <table>
+              <table className="report-table">
                 <thead>
                   <tr>
                     <th>Transaksi</th>
@@ -184,7 +206,7 @@ export function Reports() {
                 <tbody>
                   {filtered.map((t) => (
                     <tr key={t.id}>
-                      <td>
+                      <td className="report-id-cell">
                         <a
                           className="stack-link"
                           href={href(`/transaksi/${t.id}`)}
@@ -196,19 +218,22 @@ export function Reports() {
                           </small>
                         </a>
                       </td>
-                      <td>{t.method || "Belum dipilih"}</td>
-                      <td>{money(total(t))}</td>
-                      <td>
+                      <td className="report-method-cell">
+                        {t.method || "Belum dipilih"}
+                      </td>
+                      <td className="report-amount-cell">{money(total(t))}</td>
+                      <td className="report-status-cell">
                         <Badge>{t.paymentStatus}</Badge>
                       </td>
-                      <td>
+                      <td className="report-secondary-cell">
                         {tab === "reconciliation" ? (
                           <>
                             <strong>
                               {t.verifier || "Belum diverifikasi"}
                             </strong>
                             <small className="block muted">
-                              {t.reference || "Tanpa referensi"} · {dateLabel(t.paidAt, true)}
+                              {t.reference || "Tanpa referensi"} ·{" "}
+                              {dateLabel(t.paidAt, true)}
                             </small>
                           </>
                         ) : (
@@ -220,14 +245,43 @@ export function Reports() {
                 </tbody>
               </table>
             </div>
+            <div className="mobile-report">
+              {filtered.map((t) => (
+                <a
+                  key={t.id}
+                  className="report-card"
+                  href={href(`/transaksi/${t.id}`)}
+                >
+                  <div className="report-card-top">
+                    <span className="report-card-id">
+                      <strong>{t.id}</strong>
+                      <small>
+                        {t.kind} · {dateLabel(t.date)}
+                      </small>
+                    </span>
+                    <Badge>{t.paymentStatus}</Badge>
+                  </div>
+                  <div className="report-card-bottom">
+                    <span>
+                      <small>Metode</small>
+                      <strong>{t.method || "Belum dipilih"}</strong>
+                    </span>
+                    <span>
+                      <small>Nominal</small>
+                      <strong>{money(total(t))}</strong>
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
             {!filtered.length && <Empty />}
           </Panel>
         </>
       )}
       {tab === "stock" && (
-        <Panel title="Saldo persediaan">
+        <Panel className="report-table-panel" title="Saldo persediaan">
           <div className="table-wrap">
-            <table>
+            <table className="report-table">
               <thead>
                 <tr>
                   <th>Barang</th>
@@ -238,64 +292,87 @@ export function Reports() {
                 </tr>
               </thead>
               <tbody>
-                {state.items
-                  .filter((i) =>
-                    `${i.name} ${i.sku}`
-                      .toLowerCase()
-                      .includes(q.toLowerCase()),
-                  )
-                  .map((i) => (
-                    <tr key={i.id}>
-                      <td>
-                        <a href={href(`/stok/${i.id}`)}>
-                          {i.sku} · {i.name}
-                        </a>
-                      </td>
-                      <td>
-                        {balance(state, i.id)} {i.unit}
-                      </td>
-                      <td>{money(i.cost)}</td>
-                      <td>{money(i.price)}</td>
-                      <td>
-                        <Badge>{stockStatus(state, i)}</Badge>
-                      </td>
-                    </tr>
-                  ))}
+                {stockRows.map((i) => (
+                  <tr key={i.id}>
+                    <td className="report-id-cell">
+                      <a className="stack-link" href={href(`/stok/${i.id}`)}>
+                        <strong>{i.name}</strong>
+                        <small>{i.sku}</small>
+                      </a>
+                    </td>
+                    <td className="report-amount-cell">
+                      {balance(state, i.id)} {i.unit}
+                    </td>
+                    <td>{money(i.cost)}</td>
+                    <td className="report-amount-cell">{money(i.price)}</td>
+                    <td className="report-status-cell">
+                      <Badge>{stockStatus(state, i)}</Badge>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+          <div className="mobile-report">
+            {stockRows.map((i) => (
+              <a
+                key={i.id}
+                className="report-card"
+                href={href(`/stok/${i.id}`)}
+              >
+                <div className="report-card-top">
+                  <span className="report-card-id">
+                    <strong>{i.name}</strong>
+                    <small>{i.sku}</small>
+                  </span>
+                  <Badge>{stockStatus(state, i)}</Badge>
+                </div>
+                <div className="report-card-bottom">
+                  <span>
+                    <small>Saldo</small>
+                    <strong>
+                      {balance(state, i.id)} {i.unit}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>Harga jual</small>
+                    <strong>{money(i.price)}</strong>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+          {!stockRows.length && <Empty />}
         </Panel>
       )}
       {tab === "receipt" && (
-        <Panel title="Penerimaan supplier">
-          {state.receipts
-            .filter((r) => within(r.date))
-            .map((r) => (
-              <a
-                className="list-row"
-                href={href(`/penerimaan/${r.id}`)}
-                key={r.id}
-              >
-                <span>
-                  <strong>{r.id}</strong>
-                  <small>
-                    {dateLabel(r.date)} ·{" "}
-                    {state.suppliers.find((s) => s.id === r.supplierId)?.name}
-                  </small>
-                </span>
-                <strong>
-                  {money(r.lines.reduce((n, l) => n + l.qty * l.cost, 0))}
-                </strong>
-                <Badge>{r.status}</Badge>
-              </a>
-            ))}
-          {!state.receipts.length && <Empty title="Belum ada penerimaan" />}
+        <Panel className="report-receipt-panel" title="Penerimaan supplier">
+          {receiptRows.map((r) => (
+            <a
+              className="list-row report-receipt-row"
+              href={href(`/penerimaan/${r.id}`)}
+              key={r.id}
+            >
+              <span>
+                <strong>{r.id}</strong>
+                <small>
+                  {dateLabel(r.date)} ·{" "}
+                  {state.suppliers.find((s) => s.id === r.supplierId)?.name}
+                </small>
+              </span>
+              <strong>
+                {money(r.lines.reduce((n, l) => n + l.qty * l.cost, 0))}
+              </strong>
+              <Badge>{r.status}</Badge>
+            </a>
+          ))}
+          {!receiptRows.length && <Empty title="Belum ada penerimaan" />}
         </Panel>
       )}
       {tab === "usage" && (
-        <Panel title="Pemakaian & pergerakan barang">
+        <Panel className="report-table-panel" title="Pemakaian & pergerakan barang">
           <div className="table-wrap">
-            <table>
+            <table className="report-table">
               <thead>
                 <tr>
                   <th>Waktu</th>
@@ -306,36 +383,65 @@ export function Reports() {
                 </tr>
               </thead>
               <tbody>
-                {state.movements
-                  .filter(
-                    (m) =>
-                      within(m.date) &&
-                      `${m.ref} ${m.reason}`
-                        .toLowerCase()
-                        .includes(q.toLowerCase()),
-                  )
-                  .slice()
-                  .reverse()
-                  .map((m) => (
-                    <tr key={m.id}>
-                      <td>{dateLabel(m.date, true)}</td>
-                      <td>
-                        {state.items.find((i) => i.id === m.itemId)?.name}
-                      </td>
-                      <td>
-                        {m.ref}
-                        <small className="block muted">{m.reason}</small>
-                      </td>
-                      <td>
-                        {m.qty > 0 ? "+" : ""}
-                        {m.qty}
-                      </td>
-                      <td>{m.actor}</td>
-                    </tr>
-                  ))}
+                {movementRows.map((m) => (
+                  <tr key={m.id}>
+                    <td className="report-time-cell">
+                      {dateLabel(m.date, true)}
+                    </td>
+                    <td className="report-id-cell">
+                      {state.items.find((i) => i.id === m.itemId)?.name}
+                    </td>
+                    <td className="report-secondary-cell">
+                      <strong>{m.ref}</strong>
+                      <small className="block muted">{m.reason}</small>
+                    </td>
+                    <td
+                      className={
+                        m.qty > 0
+                          ? "report-amount-cell success-text"
+                          : "report-amount-cell danger-text"
+                      }
+                    >
+                      {m.qty > 0 ? "+" : ""}
+                      {m.qty}
+                    </td>
+                    <td>{m.actor}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+          <div className="mobile-report">
+            {movementRows.map((m) => (
+              <div className="report-card report-movement-card" key={m.id}>
+                <div className="report-card-top">
+                  <span className="report-card-id">
+                    <strong>{m.ref}</strong>
+                    <small>{dateLabel(m.date, true)}</small>
+                  </span>
+                  <span
+                    className={m.qty > 0 ? "success-text" : "danger-text"}
+                  >
+                    {m.qty > 0 ? "+" : ""}
+                    {m.qty}
+                  </span>
+                </div>
+                <div className="report-card-bottom">
+                  <span>
+                    <small>Barang</small>
+                    <strong>
+                      {state.items.find((i) => i.id === m.itemId)?.name}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>Petugas</small>
+                    <strong>{m.actor}</strong>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          {!movementRows.length && <Empty />}
         </Panel>
       )}
     </Page>
