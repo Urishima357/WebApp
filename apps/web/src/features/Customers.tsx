@@ -33,6 +33,8 @@ export function Customers({ path }: { path: string }) {
       .toLowerCase()
       .includes(q.toLowerCase()),
   );
+  const ownedVehicles = state.vehicles.filter((v) => !!v.customerId);
+  const noContactCount = state.customers.filter((c) => !c.contact).length;
   const duplicate =
     contact &&
     state.customers.find(
@@ -64,8 +66,9 @@ export function Customers({ path }: { path: string }) {
       }
     >
       {selected ? (
-        <div className="detail-columns">
+        <div className="detail-columns customer-detail-grid">
           <Panel
+            className="customer-motors-panel"
             title="Motor pelanggan"
             action={
               <Button
@@ -81,10 +84,10 @@ export function Customers({ path }: { path: string }) {
               .filter((v) => v.customerId === selected.id)
               .map((v) => (
                 <div className="list-row customer-motor" key={v.id}>
-                  <span className="part-icon">
+                  <span className="part-icon customer-motor-icon">
                     <Icon name="motor" size={26} />
                   </span>
-                  <span>
+                  <span className="customer-motor-info">
                     <strong>
                       {v.brand} {v.model}
                     </strong>
@@ -94,11 +97,14 @@ export function Customers({ path }: { path: string }) {
                     </small>
                     <small>{v.id}</small>
                   </span>
-                  {canWorkshop && (
-                    <LinkButton secondary to="/bengkel/baru">
-                      Buat WO
-                    </LinkButton>
-                  )}
+                  <span className="customer-motor-action">
+                    <Badge>{v.status}</Badge>
+                    {canWorkshop && (
+                      <LinkButton secondary to="/bengkel/baru">
+                        Buat WO
+                      </LinkButton>
+                    )}
+                  </span>
                 </div>
               ))}
             {!state.vehicles.some((v) => v.customerId === selected.id) && (
@@ -108,8 +114,8 @@ export function Customers({ path }: { path: string }) {
               />
             )}
           </Panel>
-          <Panel title="Data pelanggan">
-            <dl>
+          <Panel className="customer-info-panel" title="Data pelanggan">
+            <dl className="customer-info-list">
               <dt>Kontak</dt>
               <dd>{selected.contact || "Belum dicatat"}</dd>
               <dt>Alamat</dt>
@@ -122,63 +128,118 @@ export function Customers({ path }: { path: string }) {
           </Panel>
         </div>
       ) : (
-        <Panel>
-          <div className="toolbar">
-            <Search
-              value={q}
-              onChange={setQ}
-              placeholder="Cari nama, kontak, pelat, atau motor"
-            />
-            <span className="muted">{rows.length} pelanggan</span>
+        <>
+          <div className="customer-overview">
+            <div className="customer-metric">
+              <span>Total pelanggan</span>
+              <strong>{state.customers.length}</strong>
+              <small>tercatat di bengkel</small>
+            </div>
+            <div className="customer-metric">
+              <span>Motor tercatat</span>
+              <strong>{ownedVehicles.length}</strong>
+              <small>dimiliki pelanggan</small>
+            </div>
+            <div className="customer-metric">
+              <span>Tanpa kontak</span>
+              <strong className="amber-text">{noContactCount}</strong>
+              <small>perlu dilengkapi</small>
+            </div>
           </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pelanggan</th>
-                  <th>Kontak</th>
-                  <th>Motor</th>
-                  <th scope="col">
-                    <span className="sr-only">Tindakan</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <a
-                        href={href(`/pelanggan/${c.id}`)}
-                        className="stack-link"
-                      >
-                        <strong>{c.name}</strong>
-                        <small>{c.address}</small>
-                      </a>
-                    </td>
-                    <td>{c.contact || "Belum dicatat"}</td>
-                    <td>
-                      {
-                        state.vehicles.filter((v) => v.customerId === c.id)
-                          .length
-                      }{" "}
-                      motor
-                    </td>
-                    <td>
-                      <a
-                        className="icon-button"
-                        href={href(`/pelanggan/${c.id}`)}
-                        aria-label={`Buka ${c.name}`}
-                      >
-                        <Icon name="chevron" size={17} />
-                      </a>
-                    </td>
+          <Panel className="customer-panel">
+            <div className="toolbar customer-toolbar">
+              <Search
+                value={q}
+                onChange={setQ}
+                placeholder="Cari nama, kontak, pelat, atau motor"
+              />
+              <span className="customer-count">{rows.length} pelanggan</span>
+            </div>
+            <div className="table-wrap">
+              <table className="customers-table">
+                <thead>
+                  <tr>
+                    <th>Pelanggan</th>
+                    <th>Kontak</th>
+                    <th>Motor</th>
+                    <th scope="col">
+                      <span className="sr-only">Tindakan</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!rows.length && <Empty />}
-        </Panel>
+                </thead>
+                <tbody>
+                  {rows.map((c) => (
+                    <tr key={c.id}>
+                      <td className="customer-name-cell">
+                        <a
+                          href={href(`/pelanggan/${c.id}`)}
+                          className="stack-link"
+                        >
+                          <strong>{c.name}</strong>
+                          <small>{c.address}</small>
+                        </a>
+                      </td>
+                      <td className="customer-contact-cell">
+                        {c.contact || "Belum dicatat"}
+                      </td>
+                      <td className="customer-vehicles-cell">
+                        <strong>
+                          {
+                            state.vehicles.filter((v) => v.customerId === c.id)
+                              .length
+                          }
+                        </strong>{" "}
+                        motor
+                      </td>
+                      <td className="customer-action-cell">
+                        <a
+                          className="icon-button"
+                          href={href(`/pelanggan/${c.id}`)}
+                          aria-label={`Buka ${c.name}`}
+                        >
+                          <Icon name="chevron" size={17} />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mobile-customers">
+              {rows.map((c) => (
+                <a
+                  key={c.id}
+                  className="customer-card"
+                  href={href(`/pelanggan/${c.id}`)}
+                >
+                  <div className="customer-card-top">
+                    <span className="customer-card-id">
+                      <strong>{c.name}</strong>
+                      <small>{c.address || "Alamat belum dicatat"}</small>
+                    </span>
+                    <Icon name="chevron" size={17} />
+                  </div>
+                  <div className="customer-card-bottom">
+                    <span>
+                      <small>Kontak</small>
+                      <strong>{c.contact || "Belum dicatat"}</strong>
+                    </span>
+                    <span>
+                      <small>Motor</small>
+                      <strong>
+                        {
+                          state.vehicles.filter((v) => v.customerId === c.id)
+                            .length
+                        }
+                      </strong>
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+            {!rows.length && <Empty />}
+          </Panel>
+        </>
       )}
       {modal === "customer" && (
         <FormModal
@@ -258,7 +319,7 @@ export function Customers({ path }: { path: string }) {
             notify("Motor pelanggan tersimpan.");
           }}
         >
-          <div className="form-grid">
+          <div className="form-grid customer-vehicle-grid">
             <Field label="Merek" name="brand" required maxLength={80} />
             <Field label="Model / tipe" name="model" required maxLength={100} />
             <Field label="Pelat (opsional)" name="plate" maxLength={20} />

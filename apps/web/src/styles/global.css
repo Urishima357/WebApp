@@ -1300,12 +1300,84 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .item-form .form-actions > .button, .receipt-actions > .button { width: 100%; }
   .stock-movement-bottom { flex-wrap: wrap; }
 }
+
+/* Pelanggan: identitas jelas, motor mudah dipindai */
+.customer-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.customer-metric { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.customer-metric > span { font-size: 12px; color: var(--muted); }
+.customer-metric strong { font: 600 30px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: -.02em; }
+.customer-metric small { font-size: 11px; color: var(--muted); }
+.customer-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.customer-panel > .toolbar { margin: 0; padding: 20px 22px 12px; }
+.customer-panel > .toolbar .search { min-height: 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.customer-count { flex: 0 0 auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.customer-panel .table-wrap { padding: 0 8px 8px; }
+.customers-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.customers-table td, .customers-table th { padding-top: 15px; padding-bottom: 15px; }
+.customers-table tbody tr { transition: background-color 180ms var(--ease); }
+.customers-table tbody tr:hover td { background: var(--canvas); }
+.customer-name-cell .stack-link { min-width: 0; }
+.customer-contact-cell, .customer-vehicles-cell { color: var(--muted); font-size: 13px; }
+.customer-vehicles-cell strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.customer-action-cell { text-align: right; }
+.mobile-customers { display: none; }
+.customer-motors-panel, .customer-info-panel { border-radius: var(--radius-card-lg); }
+.customer-motors-panel .panel-heading h2, .customer-info-panel .panel-heading h2 { font: 600 21px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .01em; }
+.customer-motors-panel .list-row { gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+.customer-motors-panel .list-row + .list-row { margin-top: 10px; }
+.customer-motor-icon { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--copper-light) 18%, var(--paper)); color: var(--copper); }
+.customer-motor-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.customer-motor-info strong { font: 600 17px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.customer-motor-info small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.customer-motor-action { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: 0 0 auto; margin-left: auto; }
+.customer-motor-action .badge { border-radius: 999px; }
+.customer-info-list dt { margin-top: 14px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.customer-info-list dt:first-child { margin-top: 0; }
+.customer-info-list dd { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--canvas); font-size: 14px; overflow-wrap: anywhere; }
+.customer-info-panel .field-hint { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.customer-vehicle-grid { gap: 18px; }
+@media (max-width: 1000px) {
+  .customer-overview { gap: 8px; }
+  .customer-metric { padding: 12px; }
+  .customer-metric strong { font-size: 26px; }
+}
+@media (max-width: 760px) {
+  .customer-overview { gap: 6px; margin-bottom: 18px; }
+  .customer-metric { padding: 10px; }
+  .customer-metric strong { font-size: 24px; }
+  .customer-metric small { font-size: 10px; }
+  .customer-panel { border-radius: var(--radius-card); }
+  .customer-panel > .toolbar { padding: 14px; }
+  .customer-panel .table-wrap { display: none; }
+  .mobile-customers { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .customer-card { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); transition: border-color 180ms var(--ease); }
+  .customer-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .customer-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .customer-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .customer-card-id strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .customer-card-id small { color: var(--muted); font-size: 11px; }
+  .customer-card-top .icon { color: var(--copper); }
+  .customer-card-bottom { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .customer-card-bottom > span { display: flex; flex-direction: column; gap: 2px; }
+  .customer-card-bottom small { color: var(--muted); font-size: 10px; }
+  .customer-card-bottom strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .customer-card-bottom > span:first-child strong { color: var(--copper); }
+  .customer-detail-grid { gap: 16px; }
+  .customer-motors-panel, .customer-info-panel { border-radius: var(--radius-card); }
+  .customer-motors-panel .list-row { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .customer-motor-action { align-items: stretch; width: 100%; margin-left: 0; }
+  .customer-motor-action .button { width: 100%; }
+  .customer-motors-panel .list-row .customer-motor-action .badge { align-self: flex-start; }
+}
+@media (max-width: 390px) {
+  .customer-card-bottom { flex-direction: column; align-items: flex-start; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }
