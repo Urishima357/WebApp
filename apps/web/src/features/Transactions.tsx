@@ -69,7 +69,7 @@ export function Transactions({ path }: { path: string }) {
         )
       }
     >
-      <Panel>
+      <Panel className="transaction-panel">
         <div className="toolbar">
           <Search
             value={q}
@@ -77,6 +77,7 @@ export function Transactions({ path }: { path: string }) {
             placeholder="Cari nota, pelanggan, atau referensi"
           />
           <select
+            className="transaction-filter"
             value={kind}
             onChange={(e) => setKind(e.target.value)}
             aria-label="Jenis transaksi"
@@ -89,17 +90,18 @@ export function Transactions({ path }: { path: string }) {
         </div>
         <Tabs
           options={[
-            { id: "", label: "Semua" },
+            { id: "", label: "Semua", count: rows.length },
             ...["Draft", "Menunggu Pembayaran", "Final", "Batal"].map((s) => ({
               id: s,
               label: s,
+              count: rows.filter((t) => t.status === s).length,
             })),
           ]}
           value={status}
           onChange={setStatus}
         />
         <div className="table-wrap">
-          <table>
+          <table className="transactions-table">
             <thead>
               <tr>
                 <th>Transaksi</th>
@@ -112,7 +114,7 @@ export function Transactions({ path }: { path: string }) {
             <tbody>
               {visible.map((t) => (
                 <tr key={t.id}>
-                  <td>
+                  <td className="transaction-id-cell">
                     <a className="stack-link" href={href(`/transaksi/${t.id}`)}>
                       <strong>
                         {t.id}
@@ -123,24 +125,52 @@ export function Transactions({ path }: { path: string }) {
                       </small>
                     </a>
                   </td>
-                  <td className="hide-mobile">
+                  <td className="hide-mobile transaction-customer-cell">
                     {state.customers.find((c) => c.id === t.customerId)?.name ||
                       "Pelanggan umum"}
                   </td>
-                  <td className="money">{money(total(t))}</td>
-                  <td>
+                  <td className="money transaction-total-cell">{money(total(t))}</td>
+                  <td className="transaction-payment-cell">
                     <Badge>{t.paymentStatus}</Badge>
                     <small className="block muted">
                       {t.method || "Belum dipilih"}
                     </small>
                   </td>
-                  <td>
+                  <td className="transaction-status-cell">
                     <Badge>{t.status}</Badge>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="mobile-transactions">
+          {visible.map((t) => (
+            <a
+              key={t.id}
+              href={href(`/transaksi/${t.id}`)}
+              className="transaction-card"
+            >
+              <div className="transaction-card-top">
+                <span className="transaction-card-id">
+                  <strong>{t.id}</strong>
+                  <small>{t.kind} · {dateLabel(t.date)}</small>
+                </span>
+                <Badge>{t.status}</Badge>
+              </div>
+              <div className="transaction-card-total">
+                <span>
+                  {state.customers.find((c) => c.id === t.customerId)?.name ||
+                    "Pelanggan umum"}
+                </span>
+                <strong>{money(total(t))}</strong>
+              </div>
+              <div className="transaction-card-bottom">
+                <Badge>{t.paymentStatus}</Badge>
+                <span>{t.method || "Belum dipilih"}</span>
+              </div>
+            </a>
+          ))}
         </div>
         {!visible.length && <Empty />}
       </Panel>
@@ -158,10 +188,29 @@ function TransactionDetail({ id }: { id: string }) {
       title={t.id}
       subtitle={t.kind}
       back="/transaksi"
-      action={<Badge>{t.status}</Badge>}
+      action={
+        <span className="transaction-status-chip">
+          <Badge>{t.status}</Badge>
+        </span>
+      }
     >
+      <div className="detail-summary transaction-summary">
+        <span>
+          <Icon name="receipt" size={17} />
+          {t.kind}
+        </span>
+        <span>
+          <Icon name="users" size={17} />
+          {state.customers.find((c) => c.id === t.customerId)?.name ||
+            "Pelanggan umum"}
+        </span>
+        <span>
+          <Icon name="wallet" size={17} />
+          {t.method || "Belum dipilih"}
+        </span>
+      </div>
       <div className="detail-columns">
-        <Panel title="Rincian transaksi">
+        <Panel className="transaction-lines-panel" title="Rincian transaksi">
           <LineEditor lines={t.lines} readonly onChange={() => {}} />
           <div className="total-row">
             <span>Diskon</span>
@@ -177,7 +226,7 @@ function TransactionDetail({ id }: { id: string }) {
             </p>
           )}
         </Panel>
-        <Panel title="Pembayaran">
+        <Panel className="transaction-info-panel" title="Pembayaran">
           <dl>
             <dt>Pelanggan</dt>
             <dd>
@@ -239,6 +288,7 @@ export function PointOfSale() {
   return (
     <Page title="Penjualan barang" subtitle={value.id} back="/transaksi">
       <form
+        className="transaction-form"
         onSubmit={(e) => {
           e.preventDefault();
           action(() => {
@@ -250,7 +300,7 @@ export function PointOfSale() {
         }}
       >
         <div className="detail-columns">
-          <Panel title="Barang yang dijual">
+          <Panel className="transaction-lines-panel" title="Barang yang dijual">
             <LineEditor
               lines={value.lines}
               onChange={(lines) => update({ lines })}
@@ -264,7 +314,7 @@ export function PointOfSale() {
               <strong>{money(total(value))}</strong>
             </div>
           </Panel>
-          <Panel title="Pelanggan">
+          <Panel className="transaction-info-panel" title="Pelanggan">
             <CustomerSelect
               optional
               value={value.customerId}
@@ -304,7 +354,7 @@ export function Checkout({ id }: { id: string }) {
   if (t.status === "Final")
     return (
       <Page title="Pembayaran selesai" back="/transaksi">
-        <div className="payment-success">
+        <div className="payment-success transaction-success">
           <div className="success-ring">
             <Icon name="check" size={42} />
           </div>
@@ -342,9 +392,9 @@ export function Checkout({ id }: { id: string }) {
   return (
     <Page title="Pembayaran" subtitle={t.id} back={`/transaksi/${t.id}`}>
       <ErrorMessage error={error} />
-      <div className="checkout-grid">
-        <Panel title="Rincian tagihan">
-          <div className="checkout-customer">
+      <div className="checkout-grid transaction-checkout">
+        <Panel className="transaction-lines-panel" title="Rincian tagihan">
+          <div className="checkout-customer transaction-customer">
             <Icon name={t.kind === "Motor" ? "motor" : "receipt"} size={27} />
             <div>
               <strong>
@@ -387,6 +437,7 @@ export function Checkout({ id }: { id: string }) {
           )}
         </Panel>
         <Panel
+          className="transaction-pay-panel"
           title={
             pendingGateway
               ? "Status pembayaran digital"
@@ -394,7 +445,7 @@ export function Checkout({ id }: { id: string }) {
           }
         >
           {pendingGateway ? (
-            <div className="gateway-panel">
+            <div className="gateway-panel transaction-gateway">
               <Badge>{t.paymentStatus}</Badge>
               <strong className="gateway-amount">{money(due)}</strong>
               {t.method === "QRIS" && (
@@ -529,7 +580,7 @@ export function Checkout({ id }: { id: string }) {
                         maxLength={120}
                       />
                     )}
-                    <div className="change-summary">
+                    <div className="change-summary transaction-change">
                       <span>{cash ? "Kembalian" : "Sisa bayar"}</span>
                       <strong>
                         {money(
@@ -657,7 +708,7 @@ export function Invoice({ id }: { id: string }) {
         </Button>
       }
     >
-      <article className="invoice">
+      <article className="invoice transaction-invoice">
         <header className="invoice-header">
           <div>
             <div className="brand dark">

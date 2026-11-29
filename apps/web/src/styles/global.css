@@ -1067,9 +1067,136 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .work-status-chip { flex: 0 0 auto; }
   .page-body:has(.work-detail-summary) > .tabs button { flex: 1; justify-content: center; padding: 8px; font-size: 14px; }
 }
+/* Transaksi: daftar padat, rincian bertingkat, pembayaran yang jelas */
+.transaction-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.transaction-panel > .toolbar { margin: 0; padding: 20px 22px 14px; }
+.transaction-panel > .tabs { gap: 6px; margin: 0; padding: 0 22px 14px; border-bottom: 1px solid var(--line); }
+.transaction-panel > .tabs button { min-height: 38px; padding: 7px 15px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.transaction-panel > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.transaction-panel > .tabs button > span { min-width: 22px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); }
+.transaction-panel > .tabs .tab-indicator { display: none; }
+.transaction-panel .table-wrap { padding: 0 8px 8px; }
+.transactions-table { white-space: normal; }
+.transactions-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.transactions-table td, .transactions-table th { padding-top: 15px; padding-bottom: 15px; }
+.transactions-table tbody tr { transition: background-color 180ms var(--ease); }
+.transactions-table tbody tr:hover td { background: var(--canvas); }
+.transaction-id-cell .stack-link { min-width: 0; }
+.transaction-id-cell strong { display: flex; align-items: center; gap: 6px; }
+.transaction-id-cell .count { border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); font-size: 11px; }
+.transaction-customer-cell { color: var(--ink); }
+.transaction-total-cell { text-align: right; white-space: nowrap; font: 600 19px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.transaction-payment-cell .badge, .transaction-status-cell .badge { padding-inline: 11px; border-radius: 999px; }
+.transaction-status-cell { text-align: right; }
+.mobile-transactions { display: none; }
+.transaction-summary { gap: 8px; margin-bottom: 24px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.transaction-summary > span { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.transaction-summary .icon { color: var(--copper); }
+.transaction-status-chip { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.transaction-status-chip .badge { border-radius: 999px; }
+.page-body:has(.transaction-summary) .panel { margin-bottom: 0; border-radius: var(--radius-card-lg); }
+.page-body:has(.transaction-summary) .panel-heading h2 { font: 600 21px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .01em; }
+.transaction-info-panel dt { margin-top: 12px; }
+.transaction-info-panel dd { padding: 10px 12px; border-radius: 12px; background: var(--canvas); }
+.transaction-info-panel .form-stack { margin-top: 20px; }
+.transaction-form .panel { margin-bottom: 0; border-radius: var(--radius-card-lg); }
+.transaction-form .form-actions { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.transaction-form .form-actions > .button { min-width: 170px; }
+.transaction-checkout { gap: 24px; }
+.transaction-checkout > .panel { margin-bottom: 0; border-radius: var(--radius-card-lg); }
+.transaction-customer { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-customer .icon { color: var(--copper); }
+.transaction-customer strong { font-size: 16px; }
+.transaction-customer small { color: var(--muted); }
+.transaction-lines-panel .line-list { display: flex; flex-direction: column; gap: 8px; }
+.transaction-lines-panel .line-row { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-lines-panel .line-row:last-child { border-bottom: 1px solid var(--line); }
+.transaction-lines-panel .total-row.grand { padding: 14px 16px; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-lines-panel .total-row.grand strong { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.transaction-pay-panel .method-grid button { min-height: 64px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease); }
+.transaction-pay-panel .method-grid button.active { border-color: var(--copper); background: color-mix(in srgb, var(--copper-light) 18%, var(--paper)); color: var(--copper); outline: 0; }
+.transaction-pay-panel .payment-fields { margin-top: 20px; }
+.transaction-change { padding: 16px; border: 1px solid var(--copper-light); border-radius: var(--radius-card); background: color-mix(in srgb, var(--copper-light) 14%, var(--paper)); color: var(--copper); }
+.transaction-change strong { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.transaction-gateway { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-gateway .details, .transaction-gateway .simulator { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.transaction-gateway .simulator { border-style: dashed; }
+.transaction-gateway .qr-demo { border-color: var(--paper); border-radius: 12px; outline: 1px solid var(--line); }
+.transaction-gateway .qr-finder { box-shadow: none; outline: 4px solid var(--paper); }
+.transaction-gateway .qr-demo > span { background: var(--paper); }
+.transaction-success { max-width: 640px; margin: 24px auto 0; padding: 48px 28px; border: 1px solid var(--line); border-radius: var(--radius-card-lg); background: var(--paper); }
+.transaction-success .success-ring { background: color-mix(in srgb, var(--sage) 14%, var(--paper)); }
+.transaction-success h2 { font: 600 32px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.transaction-success p { color: var(--muted); }
+.transaction-success .success-ring .icon { transition: opacity 280ms var(--ease), transform 280ms var(--ease); }
+.transaction-invoice { padding: 32px; border-radius: var(--radius-card-lg); }
+.transaction-invoice .invoice-header .badge { border-radius: 999px; }
+.transaction-invoice .invoice-parties > div { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-invoice table { font-size: 12px; table-layout: fixed; white-space: normal; }
+.transaction-invoice :is(td, th) { overflow-wrap: anywhere; }
+.transaction-invoice :is(td, th):first-child { width: 40%; }
+.transaction-invoice :is(td, th):nth-child(n + 2) { width: 20%; text-align: right; }
+.transaction-invoice th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.transaction-invoice .invoice-totals { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.transaction-invoice .invoice-totals .grand { border-top-color: var(--copper-light); color: var(--copper); }
+@media (max-width: 1000px) {
+  .transaction-summary > span { flex: 1 1 calc(33.333% - 6px); }
+}
+@media (max-width: 760px) {
+  .transaction-panel { border-radius: var(--radius-card); }
+  .transaction-panel > .toolbar { padding: 14px; }
+  .transaction-panel > .toolbar .search { min-height: 48px; }
+  .transaction-panel > .tabs { gap: 6px; padding: 0 14px 12px; }
+  .transaction-panel > .tabs button { flex: 0 0 auto; padding: 8px 11px; font-size: 14px; }
+  .transaction-panel .table-wrap { display: none; }
+  .mobile-transactions { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .transaction-card { position: relative; display: block; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); transition: border-color 180ms var(--ease); }
+  .transaction-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .transaction-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .transaction-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .transaction-card-id strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .transaction-card-id small { color: var(--muted); font-size: 11px; }
+  .transaction-card-top .badge { flex: 0 0 auto; max-width: 140px; border-radius: 999px; }
+  .transaction-card-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+  .transaction-card-total > span { min-width: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .transaction-card-total strong { flex: 0 0 auto; font: 600 24px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); white-space: nowrap; }
+  .transaction-card-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .transaction-card-bottom .badge { border-radius: 999px; }
+  .transaction-summary { gap: 6px; margin-bottom: 18px; padding: 10px; }
+  .transaction-summary > span { flex: 1 1 calc(50% - 6px); padding: 7px 10px; font-size: 12px; }
+  .transaction-status-chip { flex: 0 0 auto; }
+  .page-body:has(.transaction-summary) .panel, .transaction-form .panel, .transaction-checkout > .panel { border-radius: var(--radius-card); }
+  .transaction-form .form-actions, .transaction-info-panel .form-stack { padding: 12px; }
+  .transaction-form .form-actions > .button { flex: 1; min-width: 0; }
+  .transaction-customer { padding: 12px; }
+  .transaction-pay-panel .method-grid button { min-height: 56px; padding: 10px; }
+  .transaction-success { margin: 18px auto 0; padding: 36px 20px; }
+  .transaction-success h2 { font-size: 28px; }
+  .transaction-invoice { padding: 22px 16px; }
+  .transaction-invoice table, .transaction-invoice tbody { display: block; }
+  .transaction-invoice thead { display: none; }
+  .transaction-invoice tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+  .transaction-invoice td { display: block; width: auto; padding: 0; border: 0; text-align: left; white-space: normal; }
+  .transaction-invoice td:last-child { white-space: normal; }
+  .transaction-invoice td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .transaction-invoice td:not(:first-child)::before { display: block; color: var(--muted); font-size: 11px; }
+  .transaction-invoice td:nth-child(2)::before { content: "Jumlah"; }
+  .transaction-invoice td:nth-child(3)::before { content: "Harga"; }
+  .transaction-invoice td:nth-child(4)::before { content: "Total"; }
+}
+@media (max-width: 390px) {
+  .transaction-card-total { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .transaction-card-total strong { font-size: 22px; }
+  .transaction-summary > span { flex-basis: 100%; }
+  .transaction-form .form-actions { flex-direction: column; }
+  .transaction-form .form-actions > .button { width: 100%; }
+}
+@media print {
+  .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }
