@@ -1445,12 +1445,54 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 @media (max-width: 390px) {
   .report-card-bottom { flex-direction: column; align-items: flex-start; }
 }
+
+/* Audit: histori mudah dipindai, detail tetap tenang */
+.audit-filter-panel { padding: 0; margin-bottom: 24px; border-radius: var(--radius-card-lg); }
+.audit-filter-panel > .toolbar { margin: 0; padding: 18px 20px; }
+.audit-filter-panel .search { flex: 1 1 240px; min-width: 0; min-height: 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.audit-filter-panel .toolbar-filters { flex: 0 1 auto; }
+.audit-filter-panel .toolbar-filters select, .audit-filter-date { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.audit-count { flex: 0 0 auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.audit-panel { padding: 12px 20px 20px; border-radius: var(--radius-card-lg); }
+.audit-list { display: grid; gap: 10px; }
+.audit-event { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease), background-color 180ms var(--ease); }
+.audit-event:hover { border-color: var(--copper-light); }
+.audit-event > summary { align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius-card); }
+.audit-event > summary::marker, .audit-event > summary::-webkit-details-marker { content: ""; display: none; }
+.audit-event-icon { width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--copper-light) 22%, var(--paper)); color: var(--copper); }
+.audit-event > summary > span.audit-event-body { flex: 1 1 auto; min-width: 0; }
+.audit-event-body strong { font: 600 16px/1.25 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.audit-event-body small { margin-top: 3px; font-size: 11px; overflow-wrap: anywhere; }
+.audit-event time { font-size: 11px; font-variant-numeric: tabular-nums; }
+.audit-event > summary > .icon:last-child { color: var(--copper); transition: transform 180ms var(--ease); }
+.audit-event[open] > summary { background: var(--paper); }
+.audit-event[open] > summary > .icon { transform: rotate(180deg); }
+.audit-event-detail { margin: 0 14px 14px 64px; padding: 12px 14px; border-left: 2px solid var(--copper); border-radius: 0 12px 12px 0; background: var(--paper); }
+.audit-event-detail p { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.audit-event-detail small { display: block; margin-top: 8px; font-size: 11px; }
+.audit-note { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); font-size: 12px; }
+@media (max-width: 1000px) {
+  .audit-filter-panel .toolbar-filters { flex: 1 1 300px; }
+}
+@media (max-width: 760px) {
+  .audit-filter-panel { margin-bottom: 18px; border-radius: var(--radius-card); }
+  .audit-filter-panel > .toolbar { padding: 14px; gap: 12px; }
+  .audit-filter-panel .search { flex-basis: 100%; }
+  .audit-filter-panel .toolbar-filters { flex: 1 1 100%; gap: 8px; }
+  .audit-filter-panel .toolbar-filters select { flex: 1 1 120px; min-width: 0; }
+  .audit-filter-date { flex: 1 1 120px; min-width: 0; }
+  .audit-panel { padding: 10px 14px 14px; border-radius: var(--radius-card); }
+  .audit-event > summary { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .audit-event > summary > span.audit-event-body { flex: 1 1 calc(100% - 48px); }
+  .audit-event time { flex: 1 1 auto; margin-left: 48px; text-align: right; }
+  .audit-event-detail { margin: 0 12px 12px; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }

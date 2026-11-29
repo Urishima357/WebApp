@@ -469,7 +469,7 @@ export function AuditPage() {
       title="Audit aktivitas"
       subtitle="Histori tindakan, bukan tempat mengubahnya."
     >
-      <Panel>
+      <Panel className="audit-filter-panel">
         <div className="toolbar">
           <Search
             value={q}
@@ -478,6 +478,7 @@ export function AuditPage() {
           />
           <div className="toolbar-filters">
             <select
+              className="audit-filter-select"
               aria-label="Modul audit"
               value={module}
               onChange={(e) => setModule(e.target.value)}
@@ -488,6 +489,7 @@ export function AuditPage() {
               ))}
             </select>
             <select
+              className="audit-filter-select"
               aria-label="Pengguna audit"
               value={actor}
               onChange={(e) => setActor(e.target.value)}
@@ -498,21 +500,25 @@ export function AuditPage() {
               ))}
             </select>
             <input
+              className="audit-filter-date"
               aria-label="Tanggal audit"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
+          <span className="audit-count">{rows.length} event</span>
         </div>
+      </Panel>
+      <Panel className="audit-panel">
         <div className="audit-list">
           {rows.map((a) => (
             <details key={a.id} className="audit-event">
               <summary>
-                <span className="audit-icon">
+                <span className="audit-icon audit-event-icon">
                   <Icon name="shield" size={17} />
                 </span>
-                <span>
+                <span className="audit-event-body">
                   <strong>{a.action}</strong>
                   <small>
                     {a.actor} · {a.module} · {a.ref}
@@ -521,7 +527,7 @@ export function AuditPage() {
                 <time>{dateLabel(a.date, true)}</time>
                 <Icon name="down" size={15} />
               </summary>
-              <div>
+              <div className="audit-event-detail">
                 <p>{a.detail || "Tidak ada catatan tambahan."}</p>
                 <small>ID event: {a.id}</small>
               </div>
@@ -530,7 +536,7 @@ export function AuditPage() {
         </div>
         {!rows.length && <Empty />}
       </Panel>
-      <p className="field-hint">
+      <p className="field-hint audit-note">
         Audit demo tersimpan lokal dan bukan bukti audit yang aman. Backend
         perlu mencatat aktivitas secara immutable.
       </p>
