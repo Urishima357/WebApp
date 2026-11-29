@@ -1191,12 +1191,121 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .transaction-form .form-actions { flex-direction: column; }
   .transaction-form .form-actions > .button { width: 100%; }
 }
+/* Stok: rak rapi, kartu pergerakan, dan penerimaan yang jelas */
+.inventory-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.inventory-metric { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.inventory-metric > span { font-size: 12px; color: var(--muted); }
+.inventory-metric strong { font: 600 30px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: -.02em; }
+.inventory-metric small { font-size: 11px; color: var(--muted); }
+.inventory-panel, .supplier-panel, .receipt-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.inventory-panel > .toolbar, .supplier-panel > .toolbar { margin: 0; padding: 20px 22px 12px; }
+.inventory-panel > .toolbar .search { min-height: 42px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.toolbar select.inventory-filter { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--ink); font-size: 13px; }
+.inventory-panel .table-wrap, .supplier-panel .table-wrap, .receipt-panel .table-wrap { padding: 0 8px 8px; }
+.inventory-table, .suppliers-table, .receipts-table, .stock-ledger-table { white-space: normal; }
+.inventory-table th, .suppliers-table th, .receipts-table th, .stock-ledger-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.inventory-table td, .inventory-table th, .suppliers-table td, .suppliers-table th, .receipts-table td, .receipts-table th, .stock-ledger-table td, .stock-ledger-table th { padding-top: 15px; padding-bottom: 15px; }
+.inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr { transition: background-color 180ms var(--ease); }
+.inventory-table tbody tr:hover td, .suppliers-table tbody tr:hover td, .receipts-table tbody tr:hover td, .stock-ledger-table tbody tr:hover td { background: var(--canvas); }
+.inventory-item-cell .stack-link { min-width: 0; }
+.inventory-stock-cell strong { font-variant-numeric: tabular-nums; }
+.inventory-status-cell .badge, .suppliers-table .badge, .receipts-table .badge { padding-inline: 11px; border-radius: 999px; }
+.inventory-price-cell, .inventory-action-cell { text-align: right; }
+.inventory-price-cell { white-space: nowrap; }
+.mobile-inventory, .mobile-suppliers, .mobile-receipts, .mobile-ledger { display: none; }
+.stock-overview { gap: 12px; margin-bottom: 24px; }
+.stock-overview .stock-metric { padding: 16px; border-radius: var(--radius-card); background: var(--paper); }
+.stock-overview .stock-metric > span { font-size: 12px; color: var(--muted); }
+.stock-overview .stock-metric > small { font-size: 11px; }
+.stock-overview .stock-metric .badge { margin-top: 2px; border-radius: 999px; }
+.stock-overview .stat-number { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-size: 34px; letter-spacing: -.02em; }
+.stock-overview .stat-money { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.stock-ledger-panel { border-radius: var(--radius-card-lg); }
+.stock-ledger-panel .table-wrap { overflow: hidden; border-radius: var(--radius-card); }
+.stock-ref-cell strong { font: 600 14px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.stock-in-cell, .stock-out-cell, .stock-balance-cell { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stock-actor-cell { color: var(--muted); }
+.item-form .panel, .receipt-editor-grid .panel, .receipt-lines-panel { border-radius: var(--radius-card-lg); }
+.item-form .form-actions, .receipt-actions { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.item-form .form-actions > .button, .receipt-actions > .button { min-width: 170px; }
+.item-form-panel .details, .item-form-panel .checkboxes { margin-top: 20px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.receipt-status-chip { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.receipt-status-chip .badge { border-radius: 999px; }
+.receipt-editor-grid .panel-heading h2, .receipt-lines-panel .panel-heading h2 { font: 600 21px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: .01em; }
+.receipt-summary-panel dt { margin-top: 12px; }
+.receipt-summary-panel dd { padding: 10px 12px; border-radius: 12px; background: var(--canvas); }
+.receipt-summary-panel .notice { border-color: var(--copper-light); border-radius: var(--radius-card); background: color-mix(in srgb, var(--copper-light) 12%, var(--paper)); color: var(--copper); }
+.receipt-editor-lines { display: flex; flex-direction: column; gap: 10px; }
+.receipt-editor-lines .receipt-line { grid-template-columns: 1.2fr 100px 130px 150px minmax(140px, 1fr) 44px; align-items: end; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.receipt-editor-lines .receipt-line .line-name { align-self: center; }
+.receipt-editor-lines .receipt-line :is(.field > span, .field-hint) { font-size: 11px; }
+.receipt-editor-lines .receipt-line :is(input, select) { min-height: 44px; }
+.receipt-editor-lines .receipt-line .icon-button { align-self: end; }
+.receipt-editor-lines .conversion-preview strong { color: var(--copper); font-size: 14px; }
+.receipt-editor-lines > .field { max-width: 320px; margin-top: 18px; }
+@media (max-width: 1000px) {
+  .inventory-overview, .stock-overview { gap: 8px; }
+  .inventory-metric, .stock-overview .stock-metric { padding: 12px; }
+  .inventory-metric strong { font-size: 26px; }
+  .stock-overview .stat-number, .stock-overview .stat-money { font-size: 27px; }
+  .receipt-editor-lines .receipt-line { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .receipt-editor-lines .receipt-line .line-name, .receipt-editor-lines .receipt-line .conversion-preview { grid-column: 1 / -1; }
+  .receipt-editor-lines .receipt-line .icon-button { justify-self: end; }
+}
+@media (max-width: 760px) {
+  .inventory-overview { gap: 6px; margin-bottom: 18px; }
+  .inventory-metric { padding: 10px; }
+  .inventory-metric strong { font-size: 24px; }
+  .inventory-metric small { font-size: 10px; }
+  .inventory-panel, .supplier-panel, .receipt-panel { border-radius: var(--radius-card); }
+  .inventory-panel > .toolbar, .supplier-panel > .toolbar { padding: 14px; }
+  .inventory-panel .table-wrap, .supplier-panel .table-wrap, .receipt-panel .table-wrap, .stock-ledger-panel .table-wrap { display: none; }
+  .mobile-inventory, .mobile-suppliers, .mobile-receipts, .mobile-ledger { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .inventory-card, .supplier-card, .receipt-card { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); transition: border-color 180ms var(--ease); }
+  .inventory-card::before, .supplier-card::before, .receipt-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .inventory-card-top, .supplier-card-top, .receipt-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .inventory-card-id, .supplier-card-id, .receipt-card-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .inventory-card-id strong, .supplier-card-id strong, .receipt-card-id strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .inventory-card-id small, .supplier-card-id small, .receipt-card-id small { color: var(--muted); font-size: 11px; }
+  .inventory-card-top .badge, .supplier-card-top .badge, .receipt-card-top .badge { flex: 0 0 auto; max-width: 140px; border-radius: 999px; }
+  .inventory-card-bottom, .supplier-card-bottom, .receipt-card-bottom { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .inventory-card-bottom > span { display: flex; flex-direction: column; gap: 2px; }
+  .inventory-card-bottom strong { font: 600 18px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+  .supplier-card-bottom, .receipt-card-bottom { color: var(--muted); font-size: 13px; }
+  .receipt-card-bottom strong { color: var(--copper); white-space: nowrap; }
+  .supplier-card-bottom .icon-button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 999px; }
+  .stock-overview { grid-template-columns: 1fr; gap: 8px; margin-bottom: 18px; }
+  .stock-overview .stock-metric { flex-direction: row; align-items: center; justify-content: space-between; }
+  .stock-overview .stock-metric > small { display: none; }
+  .stock-ledger-panel { border-radius: var(--radius-card); }
+  .mobile-ledger { padding: 0; }
+  .stock-movement-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+  .stock-movement-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .stock-movement-top strong { font: 600 15px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+  .stock-movement-card p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
+  .stock-movement-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+  .stock-movement-bottom small { font-weight: 400; }
+  .item-form .panel, .receipt-editor-grid .panel, .receipt-lines-panel { border-radius: var(--radius-card); }
+  .item-form .form-actions, .receipt-actions { padding: 12px; }
+  .item-form .form-actions > .button, .receipt-actions > .button { flex: 1; min-width: 0; }
+  .item-form-panel .details, .item-form-panel .checkboxes { padding: 12px; }
+  .receipt-status-chip { flex: 0 0 auto; }
+  .receipt-editor-lines .receipt-line { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .receipt-editor-lines .receipt-line .line-name, .receipt-editor-lines .receipt-line .conversion-preview { grid-column: 1 / -1; }
+  .receipt-editor-lines .receipt-line .icon-button { justify-self: end; }
+}
+@media (max-width: 390px) {
+  .inventory-card-bottom, .receipt-card-bottom { flex-direction: column; align-items: flex-start; }
+  .item-form .form-actions, .receipt-actions { flex-direction: column; }
+  .item-form .form-actions > .button, .receipt-actions > .button { width: 100%; }
+  .stock-movement-bottom { flex-wrap: wrap; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }
