@@ -267,6 +267,28 @@ td:last-child, th:last-child { padding-right: 0; }
 .total-row.grand { font-size: 16px; border-bottom: 0; margin-top: 12px; color: var(--ink); }
 .total-row.grand strong { font-size: 26px; }
 .picker-list { max-height: 420px; overflow: auto; margin-top: 20px; }
+.modal:has(.picker-list) {
+  overflow: hidden;
+}
+
+.modal:has(.picker-list) .modal-body {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(88dvh - 82px);
+  overflow: hidden;
+}
+
+.modal:has(.picker-list) .modal-body > input {
+  flex-shrink: 0;
+}
+
+.modal:has(.picker-list) .picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 .picker-list > button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font-size: 14px; }
 .picker-list strong, .picker-list small { display: block; }
 .picker-list small { margin-top: 4px; font-size: 12px; }

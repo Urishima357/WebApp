@@ -433,10 +433,10 @@ function assertApproval(s: State, wo: WorkOrder) {
     wo.approval === "Disetujui",
     "Catat persetujuan estimasi pelanggan terlebih dahulu.",
   );
-  requireValue(
-    wo.photos.filter(Boolean).length >= 2,
-    "Lengkapi foto tampilan umum dan bagian bermasalah.",
-  );
+ requireValue(
+  Boolean(wo.photos[0]) && Boolean(wo.photos[1]),
+  "Lengkapi foto tampilan umum dan bagian bermasalah.",
+);
   requireValue(
     wo.discount.status === "Disetujui",
     "Diskon masih memerlukan persetujuan owner.",

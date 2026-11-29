@@ -7,7 +7,6 @@ import {
   Icon,
   Modal,
   Photo,
-  Select,
 } from "./ui.tsx";
 import { balance, catalogLine, money, subtotal } from "../lib/domain.ts";
 import type { Discount, Line } from "../lib/domain.ts";
@@ -16,13 +15,28 @@ export function PhotoUpload({
   labels,
   photos,
   onChange,
+  allowAdditional = false,
 }: {
   labels: string[];
   photos: string[];
   onChange: (p: string[]) => void;
+  allowAdditional?: boolean;
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(-1);
+
+  const displayLabels = [
+  ...labels,
+  ...Array.from(
+    {
+      length: allowAdditional
+        ? Math.max(0, photos.length - labels.length)
+        : 0,
+    },
+    (_, i) => `Kondisi tambahan ${i + 1}`,
+  ),
+];
+
   async function upload(file: File, index: number) {
     setError("");
     setBusy(index);
@@ -67,7 +81,7 @@ export function PhotoUpload({
   return (
     <div>
       <div className="photo-upload-grid">
-        {labels.map((label, i) => (
+        {displayLabels.map((label, i) => (
           <div
             className={`upload-tile ${photos[i] ? "filled" : ""}`}
             key={label}
@@ -77,6 +91,7 @@ export function PhotoUpload({
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                capture={allowAdditional ? "environment" : undefined}
                 disabled={busy !== -1}
                 onChange={(e) => {
                   if (e.target.files?.[0]) void upload(e.target.files[0], i);
@@ -87,25 +102,57 @@ export function PhotoUpload({
                 <Icon name={photos[i] ? "edit" : "camera"} size={22} />
               </span>
               <span>{busy === i ? "Memproses…" : label}</span>
-              <small>{photos[i] ? "Ganti foto" : "Tambahkan foto"}</small>
+              <small>
+                {photos[i] 
+                  ? "Ganti foto" 
+                  : allowAdditional 
+                    ? "Ambil Foto"
+                    : "Tambahkan foto"}</small>
             </label>
-            {photos[i] && (
+            {(photos[i] || (allowAdditional && i >= labels.length)) && (
               <button
                 type="button"
                 className="upload-remove icon-button"
                 aria-label={`Hapus foto ${label}`}
+                disabled={busy !== -1}
                 onClick={() => {
                   const updated = [...photos];
-                  updated[i] = "";
+
+                  if (allowAdditional && i >= labels.length) {
+                    updated.splice(i, 1);
+                  } else {
+                    updated[i] = "";
+                  }
+
                   onChange(updated);
                 }}
               >
-                <Icon name="close" size={16} />
+                <Icon name="close" size={10} />
               </button>
             )}
           </div>
         ))}
       </div>
+      {allowAdditional && (
+  <Button
+    type="button"
+    variant="ghost"
+    icon="plus"
+    disabled={busy !== -1}
+    onClick={() => {
+      const updated = [...photos];
+
+      while (updated.length < labels.length) {
+        updated.push("");
+      }
+
+      updated.push("");
+      onChange(updated);
+    }}
+  >
+    Tambah foto kondisi lainnya
+  </Button>
+)}
       <p className="field-hint">
         JPEG, PNG, WebP · maksimal 5 MB. Foto demo disimpan di browser.
       </p>
@@ -144,14 +191,59 @@ export function LineEditor({
       <div className="line-list">
         {lines.map((l) => (
           <div className="line-row" key={l.id}>
-            <div className="line-name">
-              <strong>{l.name}</strong>
-              <small>
-                {l.kind === "item"
-                  ? `Suku cadang${l.used ? " · Pemakaian dikonfirmasi" : ""}`
-                  : "Jasa servis"}
+      <div className="line-name">
+        <strong>{l.name}</strong>
+        <small>
+          {l.kind === "item"
+            ? `Suku cadang${l.used ? " · Pemakaian dikonfirmasi" : ""}`
+            : "Jasa servis"}
+        </small>
+
+        {service && l.kind === "item" && !l.used && (() => {
+          const item = state.items.find(
+            (i) => i.id === l.ref
+          );
+
+          if (!item) return null;
+
+          const stock = balance(state, item.id);
+
+          const required = lines
+            .filter(
+              (x) =>
+                x.kind === "item" &&
+                x.ref === l.ref &&
+                !x.used
+            )
+            .reduce((sum, x) => sum + x.qty, 0);
+
+          const shortage = Math.max(0, required - stock);
+
+          return (
+            <>
+              <small
+                style={{
+                  color: stock <= 0 ? "#B43E35" : "inherit",
+                }}
+              >
+                {stock <= 0 ? "Stok habis" : "Stok tersedia"}
+                {" · "}{stock} {item.unit}
               </small>
-            </div>
+
+              {shortage > 0 && (
+                <small
+                  style={{
+                    color: "#B43E35",
+                    fontWeight: 600,
+                  }}
+                >
+                  Kekurangan {shortage} {item.unit}
+                </small>
+              )}
+            </>
+          );
+        })()}
+      </div>
             {readonly ? (
               <span>{l.qty} ×</span>
             ) : (
@@ -224,9 +316,10 @@ export function LineEditor({
         <Modal title="Tambah jasa atau barang" onClose={() => setPicker(false)}>
           <input
             autoFocus
+            data-autofocus
             className="full"
-            placeholder="Cari nama item…"
-            aria-label="Cari item"
+            placeholder="Cari jasa atau barang..."
+            aria-label="Cari jasa atau barang"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -242,9 +335,17 @@ export function LineEditor({
               >
                 <span>
                   <strong>{record.name}</strong>
-                  <small>
+                  <small
+                    style={{
+                      color:
+                        record.kind === "item" &&
+                        balance(state, record.id) <= 0
+                          ? "#B43E35"
+                          : undefined,
+                    }}
+                  >
                     {record.kind === "item"
-                      ? `Stok ${balance(state, record.id)} ${"unit" in record ? record.unit : ""}`
+                      ? `${balance(state, record.id) <= 0 ? "Stok habis ·" : "Stok"} ${balance(state, record.id)} ${"unit" in record ? record.unit : ""}`
                       : record.type}
                   </small>
                 </span>
@@ -294,6 +395,7 @@ export function DiscountEditor({
     </details>
   );
 }
+
 export function CustomerSelect({
   value,
   onChange,
@@ -304,21 +406,117 @@ export function CustomerSelect({
   optional?: boolean;
 }) {
   const { state } = useStore();
+  const [picker, setPicker] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const selected = state.customers.find(
+    (c) => c.id === value,
+  );
+
+  const keyword = search.trim().toLowerCase();
+
+  const filtered = state.customers.filter((c) => {
+    const customerMatches = `${c.name} ${c.contact ?? ""}`
+      .toLowerCase()
+      .includes(keyword);  
+    
+     const vehicleMatches = state.vehicles.some(
+     (v) =>
+      v.customerId === c.id &&
+      `${v.plate} ${v.brand} ${v.model}`
+        .toLowerCase()
+        .includes(keyword),
+  );
+
+  return customerMatches || vehicleMatches;
+});
+
+  function chooseCustomer(id: string) {
+    onChange(id);
+    setPicker(false);
+    setSearch("");
+  }
+
   return (
-    <Select
-      label="Pelanggan"
-      value={value}
-      onChange={onChange}
-      required={!optional}
-    >
-      <option value="">
-        {optional ? "Pelanggan umum" : "Pilih pelanggan"}
-      </option>
-      {state.customers.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.name} {c.contact ? `(${c.contact})` : ""}
-        </option>
-      ))}
-    </Select>
+    <div>
+      <Field
+        label="Pelanggan"
+        required={!optional}
+        value={selected?.name ?? ""}
+        placeholder={
+          optional
+            ? "Pelanggan umum"
+            : "Cari atau pilih pelanggan"
+        }
+        readOnly
+        onClick={() => {
+          setSearch("");
+          setPicker(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setSearch("");
+            setPicker(true);
+          }
+        }}
+      />
+
+      {picker && (
+        <Modal
+          title="Pilih pelanggan"
+          onClose={() => setPicker(false)}
+        >
+          <input
+            autoFocus
+            data-autofocus
+            className="full"
+            placeholder="Cari nama atau motor pelanggan..."
+            aria-label="Cari pelanggan berdasarkan nama, kontak, pelat, merek, atau model motor"
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+          />
+
+          <div className="picker-list">
+            {optional && (
+              <button
+                type="button"
+                onClick={() => chooseCustomer("")}
+              >
+                <span>
+                  <strong>Pelanggan umum</strong>
+                  <small>Tanpa data pelanggan</small>
+                </span>
+              </button>
+            )}
+
+            {filtered.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                onClick={() => chooseCustomer(c.id)}
+              >
+                <span>
+                  <strong>{c.name}</strong>
+                  <small>
+                    {c.contact || "Kontak belum tersedia"}
+                  </small>
+                </span>
+                <Icon name="plus" size={16} />
+              </button>
+            ))}
+
+            {filtered.length === 0 && (
+              <p className="field-hint">
+                Pelanggan tidak ditemukan.
+                Coba gunakan nama, kontak, atau identitas motor lain.
+              </p>
+            )}
+          </div>
+        </Modal>
+      )}
+    </div>
   );
 }

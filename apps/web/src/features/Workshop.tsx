@@ -208,6 +208,7 @@ function WorkEditor() {
   const { state, run, notify, user } = useStore();
   const { error, action } = useAction();
   const [dirty, setDirty] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   useUnsaved(dirty);
   const [value, setValue] = useState<WorkOrder>(() => ({
     id: documentId(
@@ -233,11 +234,43 @@ function WorkEditor() {
     history: [],
     handover: "",
   }));
+  const errors = {
+    customerId: !value.customerId
+      ? "Pelanggan wajib dipilih."
+      : "",
+
+    vehicleId: !value.vehicleId
+      ? "Motor pelanggan wajib dipilih."
+      : "",
+
+    complaint: !value.complaint.trim()
+      ? "Keluhan pelanggan wajib diisi."
+      : "",
+
+    mechanic: !value.mechanic
+      ? "Mekanik / PIC wajib dipilih."
+      : "",
+
+    km:
+      value.km.trim() !== "" &&
+      (
+        !Number.isInteger(Number(value.km)) ||
+        Number(value.km) < 0
+      )
+        ? "Kilometer harus berupa bilangan bulat positif atau nol."
+        : "",
+  };
   const update = (patch: Partial<WorkOrder>) => {
     setValue({ ...value, ...patch });
     setDirty(true);
   };
   function save() {
+  setSubmitted(true);
+
+  if (Object.values(errors).some(Boolean)) {
+    return;
+  }
+
     action(() => {
       run({ type: "wo", value });
       setDirty(false);
@@ -248,6 +281,7 @@ function WorkEditor() {
   return (
     <Page title="Terima motor" back="/bengkel" subtitle={value.id}>
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           save();
@@ -256,35 +290,57 @@ function WorkEditor() {
         <div className="two-column">
           <Panel title="Pelanggan & motor">
             <div className="form-stack">
-              <CustomerSelect
-                value={value.customerId}
-                onChange={(v) => update({ customerId: v, vehicleId: "" })}
-              />
+              <div>
+                <CustomerSelect
+                  value={value.customerId}
+                  onChange={(v) =>
+                    update({ customerId: v, vehicleId: "" })
+                  }
+                />
+                <ErrorMessage
+                  error={submitted ? errors.customerId : ""}
+                />
+              </div>
               <a className="text-link" href={href("/pelanggan")}>
                 Tambah pelanggan atau motor
               </a>
-              <Select
-                label="Motor pelanggan"
-                value={value.vehicleId}
-                onChange={(v) => update({ vehicleId: v })}
-                required
-              >
-                <option value="">Pilih motor</option>
-                {state.vehicles
-                  .filter((v) => v.customerId === value.customerId)
-                  .map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.brand} {v.model} · {v.plate || "Tanpa pelat"}
-                    </option>
-                  ))}
-              </Select>
-              <TextArea
-                label="Keluhan pelanggan"
-                required
-                value={value.complaint}
-                onChange={(v) => update({ complaint: v })}
-              />
+              <div>
+                <Select
+                  label="Motor pelanggan"
+                  value={value.vehicleId}
+                  onChange={(v) => update({ vehicleId: v })}
+                  required
+                >
+                  <option value="">Pilih motor</option>
+                  {state.vehicles
+                    .filter(
+                      (v) =>
+                        value.customerId !== "" &&
+                        v.customerId === value.customerId,
+                    )
+                    .map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.brand} {v.model} · {v.plate || "Tanpa pelat"}
+                      </option>
+                    ))}
+                </Select>
+                <ErrorMessage
+                  error={submitted ? errors.vehicleId : ""}
+                />
+              </div>
+              <div>
+                <TextArea
+                  label="Keluhan pelanggan"
+                  required
+                  value={value.complaint}
+                  onChange={(v) => update({ complaint: v })}
+                />
+                <ErrorMessage
+                  error={submitted ? errors.complaint : ""}
+                />
+              </div>
               <div className="form-grid">
+              <div>
                 <Field
                   label="Kilometer (opsional)"
                   type="number"
@@ -292,6 +348,12 @@ function WorkEditor() {
                   value={value.km}
                   onChange={(e) => update({ km: e.target.value })}
                 />
+                <ErrorMessage
+                  error={submitted ? errors.km : ""}
+                />
+              </div>
+
+              <div>
                 <Select
                   label="Mekanik / PIC"
                   value={value.mechanic}
@@ -306,7 +368,11 @@ function WorkEditor() {
                       </option>
                     ))}
                 </Select>
+                <ErrorMessage
+                  error={submitted ? errors.mechanic : ""}
+                />
               </div>
+            </div>
               <TextArea
                 label="Kondisi awal"
                 value={value.condition}
@@ -319,10 +385,11 @@ function WorkEditor() {
           </Panel>
           <Panel title="Foto kondisi awal">
             <PhotoUpload
-              labels={["Tampilan umum", "Bagian bermasalah"]}
-              photos={value.photos}
-              onChange={(p) => update({ photos: p })}
-            />
+                labels={["Tampilan umum", "Bagian bermasalah"]}
+                photos={value.photos}
+                onChange={(p) => update({ photos: p })}
+                allowAdditional
+              />
             <p className="notice">
               Lengkapi kedua foto sebelum pengerjaan dimulai. Draft tetap dapat
               disimpan.
@@ -599,6 +666,7 @@ function WorkDetail({ id }: { id: string }) {
                 setForm({ ...d, photos });
                 setEditing(true);
               }}
+              allowAdditional
             />
           )}{" "}
           {editing && (

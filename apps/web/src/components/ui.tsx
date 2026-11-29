@@ -441,15 +441,25 @@ export function Modal({
   const id = useId();
   useEffect(() => {
     closing.current = false;
-    const previous = document.activeElement as HTMLElement | null;
-    ref.current?.showModal();
-    document.body.classList.add("modal-open");
-    return () => {
-      ref.current?.close();
-      document.body.classList.remove("modal-open");
-      previous?.focus();
-    };
-  }, []);
+  const previous = document.activeElement as HTMLElement | null;
+
+  ref.current?.showModal();
+
+  const frame = requestAnimationFrame(() => {
+  ref.current
+    ?.querySelector<HTMLElement>("[data-autofocus]")
+    ?.focus({ preventScroll: true });
+});
+
+  document.body.classList.add("modal-open");
+
+  return () => {
+    cancelAnimationFrame(frame);
+    ref.current?.close();
+    document.body.classList.remove("modal-open");
+    previous?.focus();
+  };
+}, []);
   function close(force = false) {
     if (closing.current || (!force && beforeClose && !beforeClose())) return;
     closing.current = true;
