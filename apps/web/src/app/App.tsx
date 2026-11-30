@@ -876,24 +876,45 @@ function Notifications() {
   );
   return (
     <Page title="Notifikasi" back="/lainnya">
-      <Panel title="Stok perlu perhatian">
+      <div className="notification-overview">
+        <div className="notification-metric">
+          <span>Perlu perhatian</span>
+          <strong className={low.length ? "amber-text" : "success-text"}>
+            {can ? low.length : 0}
+          </strong>
+          <small>peringatan stok aktif</small>
+        </div>
+        <div className="notification-metric">
+          <span>Akses notifikasi</span>
+          <strong>{can ? "Aktif" : "Terbatas"}</strong>
+          <small>menyesuaikan role pengguna</small>
+        </div>
+      </div>
+      <Panel className="notification-panel" title="Stok perlu perhatian">
         {can ? (
           low.length ? low.map((i) => (
-            <a className="list-row" key={i.id} href={href(`/stok/${i.id}`)}>
-              <Icon name="alert" />
-              <span>
+            <a className="list-row notification-row" key={i.id} href={href(`/stok/${i.id}`)}>
+              <span className="notification-icon">
+                <Icon name="alert" size={18} />
+              </span>
+              <span className="notification-body">
                 <strong>{i.name}</strong>
                 <small>
                   {stockStatus(state, i)} · minimum {i.minimum} {i.unit}
                 </small>
               </span>
-              <Icon name="chevron" />
+              <Badge>{stockStatus(state, i)}</Badge>
+              <Icon name="chevron" size={17} />
             </a>
           )) : <Empty title="Tidak ada peringatan stok" description="Semua barang aktif berada di atas batas minimum." />
         ) : (
           <Empty title="Tidak ada notifikasi untuk role ini" />
         )}
       </Panel>
+      <p className="field-hint notification-note">
+        Peringatan dihitung dari saldo dan batas minimum master barang. Bukan
+        pengganti pemeriksaan fisik di gudang.
+      </p>
     </Page>
   );
 }
