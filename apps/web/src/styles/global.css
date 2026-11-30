@@ -1728,6 +1728,47 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .more-menu > a.more-card { min-height: 64px; padding: 12px 14px; }
   .more-card-icon { width: 36px; height: 36px; border-radius: 10px; }
 }
+
+/* Masuk: meja kerja terang dengan foto referensi */
+.login-screen { grid-template-columns: minmax(0, 56%) minmax(0, 44%); }
+.login-form-side { padding: clamp(36px, 4vw, 64px) clamp(28px, 5vw, 88px) 28px; }
+.login-form-side > .brand { padding-bottom: 8px; font-size: 32px; }
+.login-form { max-width: 460px; margin: auto; padding: 32px; border-color: var(--line); border-radius: var(--radius-card-lg); }
+.login-form h1 { margin-bottom: 10px; font-size: clamp(34px, 3vw, 44px); }
+.login-form > .muted { max-width: 36ch; margin-bottom: 26px; }
+.login-form .field { margin-bottom: 18px; }
+.login-form .field > span { color: var(--ink); }
+.login-form select { min-height: 52px; border-color: #c9c3b7; border-radius: 10px; }
+.login-form .button { min-height: 52px; border-radius: 10px; font-size: 15px; }
+.login-form .notice { border-radius: var(--radius-card); }
+.login-disclaimer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.login-disclaimer a { color: var(--copper); text-underline-offset: 3px; }
+.login-footer { display: flex; align-items: center; gap: 10px; }
+.login-footer::before { content: ""; flex: 0 0 auto; width: 18px; height: 2px; border-radius: 2px; background: var(--copper); }
+.login-photo { min-height: 620px; border-left: 1px solid var(--line); }
+.login-photo::after { inset: 30% 0 0; background: linear-gradient(180deg, transparent, #1e2b23e6); }
+.login-photo-caption { inset: auto 32px 36px; }
+.login-photo-caption > span { color: var(--copper-light); font-size: 13px; }
+.login-photo-caption h2 { margin: 10px 0 16px; font: 600 clamp(34px, 3.6vw, 56px)/1.04 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.login-photo-caption small { color: #e7e1d4; }
+@media (max-width: 1000px) {
+  .login-screen { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
+  .login-form-side { padding-inline: 28px; }
+}
+@media (max-width: 760px) {
+  .login-screen { display: flex; flex-direction: column; }
+  .login-photo { order: -1; min-height: 0; height: clamp(180px, 26dvh, 240px); border-left: 0; border-bottom: 1px solid var(--line); }
+  .login-photo::after { inset: 40% 0 0; background: linear-gradient(180deg, transparent, #1e2b23d9); }
+  .login-photo-caption { inset: auto 18px 14px; }
+  .login-photo-caption h2, .login-photo-caption > span { display: none; }
+  .login-form-side { padding: 20px 16px 24px; }
+  .login-form-side > .brand { margin-bottom: 22px; font-size: 28px; }
+  .login-form { margin: 0 auto 24px; padding: 22px; border-radius: var(--radius-card); }
+  .login-form h1 { font-size: 34px; }
+  .login-form > .muted { margin-bottom: 20px; }
+  .login-footer { justify-content: center; margin-top: auto; }
+}
+@media (max-width: 390px) { .login-form { padding: 18px; } .login-form h1 { font-size: 30px; } }
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
