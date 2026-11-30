@@ -1683,12 +1683,35 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .notification-row .badge { margin-left: 48px; }
   .notification-panel .notification-row > .icon { margin-left: auto; }
 }
+
+/* Status sistem: pratinjau state rapi tanpa mengubah perilaku */
+.state-tabs > .tabs { gap: 6px; margin-bottom: 18px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.state-tabs > .tabs button { flex: 0 0 auto; min-height: 38px; padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.state-tabs > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.state-tabs > .tabs .tab-indicator { display: none; }
+.state-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: 12px; }
+.state-heading .badge { border-radius: 999px; }
+.state-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.state-preview { display: flex; flex-direction: column; align-items: center; min-height: 360px; padding: 28px 20px; text-align: center; }
+.state-preview-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--copper-light) 20%, var(--paper)); color: var(--copper); }
+.state-preview .empty { padding: 24px 12px; }
+.state-preview .empty h3 { font: 600 22px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.state-preview .empty p { font-size: 13px; }
+.state-preview .skeleton-stack { width: 100%; max-width: 560px; padding: 12px 0; text-align: left; }
+.state-panel .skeleton { height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.state-preview .narrow { width: 100%; text-align: left; }
+.state-preview .notice { border-radius: var(--radius-card); }
+@media (max-width: 760px) {
+  .state-heading { margin-bottom: 10px; }
+  .state-preview { min-height: 300px; padding: 20px 14px; }
+  .state-preview-icon { width: 46px; height: 46px; border-radius: 14px; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .settings-tabs > .tabs button, .master-tabs > .tabs button, .users-table tbody tr, .user-card, .master-table tbody tr, .master-card, .master-panel .mechanic-row, .notification-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .settings-tabs > .tabs button, .master-tabs > .tabs button, .users-table tbody tr, .user-card, .master-table tbody tr, .master-card, .master-panel .mechanic-row, .notification-row, .state-tabs > .tabs button, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }

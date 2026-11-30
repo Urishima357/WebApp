@@ -1271,81 +1271,110 @@ export function MasterData() {
 export function SystemStates() {
   const [tab, setTab] = useState("empty");
   const [dialog, setDialog] = useState(false);
+  const activeLabel =
+    tab === "empty"
+      ? "Kosong"
+      : tab === "loading"
+        ? "Memuat"
+        : tab === "offline"
+          ? "Offline"
+          : tab === "denied"
+            ? "Akses"
+            : "Validasi";
+  const activeIcon =
+    tab === "denied"
+      ? "shield"
+      : tab === "empty"
+        ? "check"
+        : tab === "loading"
+          ? "refresh"
+          : "alert";
   return (
     <Page
       title="Status sistem"
       subtitle="Contoh state antarmuka untuk implementasi dan pengujian."
       back="/pengaturan"
     >
-      <Tabs
-        options={[
-          { id: "empty", label: "Kosong" },
-          { id: "loading", label: "Memuat" },
-          { id: "offline", label: "Offline" },
-          { id: "denied", label: "Akses" },
-          { id: "error", label: "Validasi" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <Panel>
-        {tab === "empty" && (
-          <Empty
-            title="Belum ada work order"
-            description="Mulai dengan menerima motor pelanggan."
-            action={<LinkButton to="/bengkel/baru">Terima motor</LinkButton>}
-          />
-        )}{" "}
-        {tab === "loading" && (
-          <div
-            className="skeleton-stack"
-            aria-label="Contoh memuat data"
-            role="status"
-          >
-            <span>Contoh memuat data…</span>
-            {[1, 2, 3, 4].map((i) => (
-              <div className="skeleton" key={i} />
-            ))}
-          </div>
-        )}
-        {tab === "offline" && (
-          <Empty
-            title="Koneksi terputus"
-            description="Formulir tetap tersedia. Transaksi tidak dikirim saat offline."
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => setTab("empty")}
-                icon="refresh"
-              >
-                Coba lagi (contoh)
-              </Button>
-            }
-          />
-        )}{" "}
-        {tab === "denied" && (
-          <Empty
-            title="Akses dibatasi"
-            description="Gunakan akun dengan izin sesuai tugas."
-            action={<LinkButton to="/lainnya">Kembali ke menu</LinkButton>}
-          />
-        )}{" "}
-        {tab === "error" && (
-          <div className="narrow">
-            <Field
-              label="Jumlah pemakaian"
-              defaultValue={5}
-              type="number"
-              aria-invalid="true"
+      <div className="state-tabs">
+        <Tabs
+          options={[
+            { id: "empty", label: "Kosong" },
+            { id: "loading", label: "Memuat" },
+            { id: "offline", label: "Offline" },
+            { id: "denied", label: "Akses" },
+            { id: "error", label: "Validasi" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
+      <div className="state-heading">
+        <span>Pratinjau aktif</span>
+        <Badge>{activeLabel}</Badge>
+      </div>
+      <Panel className="state-panel">
+        <div className="state-preview">
+          <span className="state-preview-icon">
+            <Icon name={activeIcon} size={28} />
+          </span>
+          {tab === "empty" && (
+            <Empty
+              title="Belum ada work order"
+              description="Mulai dengan menerima motor pelanggan."
+              action={<LinkButton to="/bengkel/baru">Terima motor</LinkButton>}
             />
-            <p className="notice error" role="alert">
-              Jumlah melebihi stok. Tersedia 4 botol.
-            </p>
-            <Button variant="secondary" onClick={() => setDialog(true)}>
-              Contoh konfirmasi keluar
-            </Button>
-          </div>
-        )}
+          )}
+          {tab === "loading" && (
+            <div
+              className="skeleton-stack"
+              aria-label="Contoh memuat data"
+              role="status"
+            >
+              <span>Contoh memuat data…</span>
+              {[1, 2, 3, 4].map((i) => (
+                <div className="skeleton" key={i} />
+              ))}
+            </div>
+          )}
+          {tab === "offline" && (
+            <Empty
+              title="Koneksi terputus"
+              description="Formulir tetap tersedia. Transaksi tidak dikirim saat offline."
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => setTab("empty")}
+                  icon="refresh"
+                >
+                  Coba lagi (contoh)
+                </Button>
+              }
+            />
+          )}
+          {tab === "denied" && (
+            <Empty
+              title="Akses dibatasi"
+              description="Gunakan akun dengan izin sesuai tugas."
+              action={<LinkButton to="/lainnya">Kembali ke menu</LinkButton>}
+            />
+          )}
+          {tab === "error" && (
+            <div className="narrow">
+              <Field
+                label="Jumlah pemakaian"
+                defaultValue={5}
+                type="number"
+                aria-invalid="true"
+              />
+              <p className="notice error" role="alert">
+                Jumlah melebihi stok. Tersedia 4 botol.
+              </p>
+              <Button variant="secondary" onClick={() => setDialog(true)}>
+                Contoh konfirmasi keluar
+              </Button>
+            </div>
+          )}
+        </div>
       </Panel>
       {dialog && (
         <FormModal
