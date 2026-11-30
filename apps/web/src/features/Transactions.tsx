@@ -1089,7 +1089,7 @@ export function Controls() {
               : modal === "correct"
                 ? "Transaksi koreksi"
                 : modal === "refund"
-                  ? "Catat refund"
+                  ? "Catat pengembalian dana"
                   : modal === "approve"
                     ? "Setujui diskon?"
                     : "Tolak diskon?"
@@ -1097,7 +1097,13 @@ export function Controls() {
           onClose={() => setModal("")}
           wide={modal === "correct"}
           danger={modal === "cancel"}
-          submit={modal === "cancel" ? "Batalkan transaksi demo" : "Konfirmasi"}
+          submit={
+            modal === "cancel"
+             ? "Batalkan transaksi demo"
+             : modal === "refund"
+             ? "Konfirmasi refund"
+             : "Konfirmasi"
+          }
           onSubmit={(data) => {
             const reason = String(data.get("reason") || "");
             if (modal === "approve" || modal === "reject")
@@ -1151,6 +1157,31 @@ export function Controls() {
           )}
           {modal === "refund" ? (
             <>
+            {state.refunds
+  .filter((r) => r.id === id)
+  .map((r) => (
+    <div className="refund-summary" key={r.id}>
+      <p className="total-row">
+        <span>Nomor refund</span>
+        <strong>{r.id}</strong>
+      </p>
+
+      <p className="total-row">
+        <span>Nomor transaksi</span>
+        <strong>{r.txId}</strong>
+      </p>
+
+      <p className="total-row">
+        <span>Metode pengembalian</span>
+        <strong>{r.method}</strong>
+      </p>
+
+      <p className="total-row">
+        <span>Nominal pengembalian</span>
+        <strong>{money(r.amount)}</strong>
+      </p>
+    </div>
+  ))}
               <p>
                 Catat pengembalian yang sudah dilakukan melalui metode asal.
                 Aplikasi tidak memindahkan dana.

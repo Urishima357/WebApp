@@ -256,22 +256,41 @@ export function LineEditor({
             {readonly ? (
               <span>{l.qty} ×</span>
             ) : (
-              <input
-                type="number"
-                min={1}
-                max={100000}
-                className="qty-input"
-                aria-label={`Jumlah ${l.name}`}
-                value={l.qty}
-                disabled={l.used}
-                onChange={(e) =>
-                  onChange(
-                    lines.map((x) =>
-                      x.id === l.id ? { ...x, qty: Number(e.target.value) } : x,
-                    ),
-                  )
-                }
-              />
+<input
+  type="text"
+  inputMode="numeric"
+  pattern="[0-9]*"
+  maxLength={6}
+  className="qty-input"
+  aria-label={`Jumlah ${l.name}`}
+  value={l.qty === 0 ? "" : String(l.qty)}
+  disabled={l.used}
+  onChange={(e) => {
+    const raw = e.target.value;
+
+    if (!/^\d*$/.test(raw)) return;
+
+    onChange(
+      lines.map((x) =>
+        x.id === l.id
+          ? {
+              ...x,
+              qty: raw === "" ? 0 : Math.min(100000, Number(raw)),
+            }
+          : x,
+      ),
+    );
+  }}
+  onBlur={() => {
+    if (l.qty < 1) {
+      onChange(
+        lines.map((x) =>
+          x.id === l.id ? { ...x, qty: 1 } : x,
+        ),
+      );
+    }
+  }}
+/>
             )}
             {correction ? (
               <input

@@ -491,7 +491,8 @@ export function ItemEditor({ id }: { id?: string }) {
                   type="number"
                   min={0}
                   step={1}
-                  value={value.price}
+                  placeholder="Masukkan harga jual"
+                  value={value.price === 0 ? "" : value.price}
                   onChange={(e) => update({ price: Number(e.target.value) })}
                 />
                 <Field
@@ -499,7 +500,8 @@ export function ItemEditor({ id }: { id?: string }) {
                   type="number"
                   min={0}
                   step={1}
-                  value={value.minimum}
+                  placeholder="0"
+                  value={value.minimum === 0 ? "" : value.minimum}
                   onChange={(e) => update({ minimum: Number(e.target.value) })}
                 />
               </>
@@ -523,7 +525,8 @@ export function ItemEditor({ id }: { id?: string }) {
                 type="number"
                 min={1}
                 step={1}
-                value={value.ratio}
+                placeholder="Masukkan rasio"
+                value={value.ratio === 0 ? "" : value.ratio}
                 onChange={(e) => update({ ratio: Number(e.target.value) })}
               />
             </div>
@@ -842,22 +845,55 @@ function ReceiptEditor({ id }: { id?: string }) {
   const [dirty, setDirty] = useState(false);
   useUnsaved(dirty);
   const [confirm, setConfirm] = useState(false);
+  const [receiptError, setReceiptError] = useState("");
   const { error, action } = useAction();
   const update = (patch: Partial<Receipt>) => {
     setValue({ ...value, ...patch });
     setDirty(true);
   };
   const closed = value.status === "Final";
-  function save(final: boolean) {
-    run({ type: "receipt", value, finalize: final });
-    setDirty(false);
-    notify(
-      final
-        ? "Penerimaan final. Stok bertambah."
-        : "Draft penerimaan tersimpan.",
-    );
-    go("/penerimaan");
+
+function save(final: boolean) {
+  if (final && !value.supplierId) {
+    throw new Error("Pilih supplier terlebih dahulu.");
   }
+
+  if (final && value.lines.length === 0) {
+    throw new Error("Tambahkan minimal satu suku cadang.");
+  }
+
+  if (
+    value.lines.some(
+      (l) =>
+        !Number.isFinite(l.qty) ||
+        !Number.isFinite(l.ratio) ||
+        l.qty <= 0 ||
+        l.ratio <= 0
+    )
+  ) {
+    throw new Error("Jumlah dan konversi barang harus lebih dari 0.");
+  }
+
+  if (
+    value.lines.some(
+      (l) => l.cost < 0 || !Number.isInteger(l.cost)
+    )
+  ) {
+    throw new Error("Harga beli harus Rupiah bulat, minimal 0.");
+  }
+
+  run({ type: "receipt", value, finalize: final });
+  setDirty(false);
+
+  notify(
+    final
+      ? "Penerimaan final. Stok bertambah."
+      : "Draft penerimaan tersimpan.",
+  );
+
+  go("/penerimaan");
+}
+  const [itemSearch, setItemSearch] = useState("");
   const add = (itemId: string) => {
     if (itemId)
       update({
@@ -959,7 +995,8 @@ function ReceiptEditor({ id }: { id?: string }) {
                   min={1}
                   step={1}
                   disabled={closed}
-                  value={l.qty}
+                  placeholder="Masukkan jumlah"
+                  value={l.qty === 0 ? "" : l.qty}
                   onChange={(e) =>
                     lineUpdate(i, { qty: Number(e.target.value) })
                   }
@@ -986,7 +1023,8 @@ function ReceiptEditor({ id }: { id?: string }) {
                   min={0}
                   step={1}
                   disabled={closed}
-                  value={l.cost}
+                  placeholder="Masukkan harga beli"
+                  value={l.cost === 0 ? "" : l.cost}
                   onChange={(e) =>
                     lineUpdate(i, { cost: Number(e.target.value) })
                   }
@@ -1021,16 +1059,52 @@ function ReceiptEditor({ id }: { id?: string }) {
           })}
         </div>
         {!closed && (
-          <Select label="Tambahkan barang" value="" onChange={add}>
-            <option value="">Pilih suku cadang</option>
-            {state.items
-              .filter((i) => i.active)
-              .map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.sku}: {i.name}
-                </option>
-              ))}
-          </Select>
+          <div>
+  <Field
+    label="Cari suku cadang"
+    placeholder="Cari nama, SKU, atau merek..."
+    value={itemSearch}
+    onChange={(e) => setItemSearch(e.target.value)}
+  />
+
+  <Select
+    label="Tambahkan barang"
+    value=""
+    onChange={(itemId) => {
+      if (!itemId) return;
+      add(itemId);
+      setItemSearch("");
+    }}
+  >
+    <option value="">Pilih suku cadang</option>
+
+    {state.items
+      .filter(
+        (i) =>
+          i.active &&
+          `${i.sku} ${i.name} ${i.brand}`
+            .toLowerCase()
+            .includes(itemSearch.trim().toLowerCase())
+      )
+      .map((i) => (
+        <option key={i.id} value={i.id}>
+          {i.sku}: {i.name}
+        </option>
+      ))}
+  </Select>
+
+  {!state.items.some(
+    (i) =>
+      i.active &&
+      `${i.sku} ${i.name} ${i.brand}`
+        .toLowerCase()
+        .includes(itemSearch.trim().toLowerCase())
+  ) && (
+    <p className="field-hint">
+      Suku cadang tidak ditemukan.
+    </p>
+  )}
+</div>
         )}
       </Panel>
       <ErrorMessage error={error} />
@@ -1040,12 +1114,51 @@ function ReceiptEditor({ id }: { id?: string }) {
             Simpan draft
           </Button>
           {finalize && (
-            <Button onClick={() => setConfirm(true)}>
-              Finalisasi penerimaan
-            </Button>
+         <Button
+  onClick={() => {
+    setReceiptError("");
+
+    if (!value.supplierId) {
+      setReceiptError("Pilih supplier terlebih dahulu.");
+      return;
+    }
+
+    if (value.lines.length === 0) {
+      setReceiptError("Tambahkan minimal satu suku cadang.");
+      return;
+    }
+
+    if (
+      value.lines.some(
+        (l) =>
+          !Number.isFinite(l.qty) ||
+          !Number.isFinite(l.ratio) ||
+          l.qty <= 0 ||
+          l.ratio <= 0
+      )
+    ) {
+      setReceiptError("Jumlah dan konversi barang harus lebih dari 0.");
+      return;
+    }
+
+    if (
+      value.lines.some(
+        (l) => l.cost < 0 || !Number.isInteger(l.cost)
+      )
+    ) {
+      setReceiptError("Harga beli harus Rupiah bulat, minimal 0.");
+      return;
+    }
+
+    setConfirm(true);
+  }}
+>
+  Finalisasi penerimaan
+</Button>
           )}
         </div>
       )}
+      <ErrorMessage error={receiptError} />
       {confirm && (
         <FormModal
           title="Finalisasi penerimaan?"

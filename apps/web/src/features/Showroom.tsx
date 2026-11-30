@@ -630,15 +630,16 @@ export function VehicleEditor({
                   />
                 )}
                 <Field
-                  label="Harga jual (Rp)"
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={value.price}
-                  onChange={(e) => update({ price: Number(e.target.value) })}
-                  required
-                />
-              </div>
+  label="Harga jual (Rp)"
+  type="number"
+  min={0}
+  step={1}
+  placeholder="Masukkan harga jual"
+  value={value.price === 0 ? "" : value.price}
+  onChange={(e) => update({ price: Number(e.target.value) })}
+  required
+/>
+               </div>
               <Select
                 label="Status inventaris"
                 value={value.status}
