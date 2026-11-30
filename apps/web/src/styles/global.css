@@ -1706,12 +1706,34 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .state-preview { min-height: 300px; padding: 20px 14px; }
   .state-preview-icon { width: 46px; height: 46px; border-radius: 14px; }
 }
+
+/* Lainnya: pintasan garasi sebagai kartu kerja */
+.more-summary { display: flex; align-items: baseline; gap: 10px; margin-bottom: 24px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.more-summary > span { color: var(--muted); font-size: 13px; }
+.more-summary > strong { font: 600 28px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; color: var(--copper); }
+.more-summary > small { margin-left: auto; color: var(--muted); }
+.more-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: none; padding: 0; border: 0; border-radius: 0; background: none; }
+.more-menu > a.more-card { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); font-size: 15px; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.more-menu > a.more-card:hover, .more-menu > a.more-card:focus-visible { border-color: var(--copper-light); background: color-mix(in srgb, var(--copper-light) 8%, var(--paper)); }
+.more-card-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--copper-light) 20%, var(--paper)); color: var(--copper); }
+.more-menu > a.more-card > span.more-card-label { flex: 1; min-width: 0; line-height: 1.35; }
+.more-menu > a.more-card > .icon:last-child { color: var(--muted); }
+.more-logout { grid-column: 1 / -1; display: flex; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.more-logout .button { color: var(--copper); }
+@media (max-width: 1000px) { .more-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .more-summary { margin-bottom: 18px; padding: 12px 14px; }
+  .more-summary > strong { font-size: 24px; }
+  .more-menu { grid-template-columns: 1fr; gap: 10px; }
+  .more-menu > a.more-card { min-height: 64px; padding: 12px 14px; }
+  .more-card-icon { width: 36px; height: 36px; border-radius: 10px; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .settings-tabs > .tabs button, .master-tabs > .tabs button, .users-table tbody tr, .user-card, .master-table tbody tr, .master-card, .master-panel .mechanic-row, .notification-row, .state-tabs > .tabs button, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .settings-tabs > .tabs button, .master-tabs > .tabs button, .users-table tbody tr, .user-card, .master-table tbody tr, .master-card, .master-panel .mechanic-row, .notification-row, .state-tabs > .tabs button, .more-menu > a.more-card, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }

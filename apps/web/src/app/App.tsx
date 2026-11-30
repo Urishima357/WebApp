@@ -266,18 +266,30 @@ function Application() {
   else if (root === "/status") content = <SystemStates />;
   else if (root === "/lainnya")
     content = (
-      <Page title="Lainnya">
+      <Page
+        title="Lainnya"
+        subtitle="Akses cepat ke seluruh bagian garasi."
+      >
+        <div className="more-summary">
+          <span>Menu tersedia</span>
+          <strong>{allowed.length}</strong>
+          <small>sesuai role {user.role}</small>
+        </div>
         <div className="more-menu">
           {allowed.map((n) => (
-            <a key={n.path} href={href(n.path)}>
-              <Icon name={n.icon} />
-              <span>{n.label}</span>
+            <a key={n.path} className="more-card" href={href(n.path)}>
+              <span className="more-card-icon">
+                <Icon name={n.icon} size={20} />
+              </span>
+              <span className="more-card-label">{n.label}</span>
               <Icon name="chevron" size={17} />
             </a>
           ))}
-          <Button variant="ghost" icon="logout" onClick={logout}>
-            Keluar akun demo
-          </Button>
+          <div className="more-logout">
+            <Button variant="ghost" icon="logout" onClick={logout}>
+              Keluar akun demo
+            </Button>
+          </div>
         </div>
       </Page>
     );
