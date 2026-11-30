@@ -1564,12 +1564,102 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .control-card-actions { width: 100%; }
   .control-card-actions .button { flex: 1; }
 }
+
+/* Pengaturan: permukaan tenang untuk identitas dan kebijakan */
+.settings-tabs > .tabs, .master-tabs > .tabs { gap: 6px; margin-bottom: 24px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.settings-tabs > .tabs button, .master-tabs > .tabs button { flex: 0 0 auto; min-height: 38px; padding: 7px 14px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; transition: background-color 260ms var(--ease), border-color 260ms var(--ease), color 260ms var(--ease); }
+.settings-tabs > .tabs button.active, .master-tabs > .tabs button.active { border-color: var(--copper-light); background: var(--paper); }
+.settings-tabs > .tabs .tab-indicator, .master-tabs > .tabs .tab-indicator { display: none; }
+.settings-panel { padding: 22px; border-radius: var(--radius-card-lg); }
+.settings-panel .form-stack.narrow { max-width: 680px; }
+.settings-panel .form-grid { gap: 16px; }
+.settings-panel .field-hint { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.settings-panel .setting-row { flex-wrap: wrap; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+.settings-panel .setting-row + .setting-row { margin-top: 10px; }
+.settings-panel .setting-row .part-icon { width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--copper-light) 20%, var(--paper)); color: var(--copper); }
+.settings-panel .setting-row > span:nth-child(2) { flex: 1 1 180px; min-width: 0; }
+.settings-panel .setting-row strong { font-size: 15px; }
+.settings-panel .setting-row small { margin-top: 3px; font-size: 11px; overflow-wrap: anywhere; }
+.settings-panel .notice { border-color: var(--copper-light); border-radius: var(--radius-card); background: color-mix(in srgb, var(--copper-light) 12%, var(--paper)); color: var(--copper); }
+.settings-form-actions { margin: 24px 0 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.settings-demo-actions { gap: 10px; }
+.settings-demo-actions .button { min-height: 44px; }
+
+/* Pengguna & master: daftar rapi, kartu HP tetap singset */
+.users-overview, .master-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.users-metric, .master-metric { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+.users-metric > span, .master-metric > span { font-size: 12px; color: var(--muted); }
+.users-metric strong, .master-metric strong { font: 600 30px/1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.users-metric small, .master-metric small { font-size: 11px; color: var(--muted); }
+.users-panel, .master-panel { padding: 0; overflow: hidden; border-radius: var(--radius-card-lg); }
+.users-panel .table-wrap, .master-panel .table-wrap { padding: 0 8px 8px; }
+.users-table th, .master-table th { background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.users-table td, .users-table th, .master-table td, .master-table th { padding-top: 15px; padding-bottom: 15px; }
+.users-table tbody tr, .master-table tbody tr { transition: background-color 180ms var(--ease); }
+.users-table tbody tr:hover td, .master-table tbody tr:hover td { background: var(--canvas); }
+.users-identity-cell .user-cell { flex: 1; min-width: 0; }
+.users-identity-cell .avatar, .user-card-id .avatar, .master-panel .mechanic-row .avatar { background: color-mix(in srgb, var(--copper-light) 20%, var(--paper)); color: var(--copper); }
+.users-role-cell, .master-type-cell { color: var(--muted); font-size: 13px; }
+.users-status-cell .badge, .master-status-cell .badge, .master-panel .mechanic-row .badge { border-radius: 999px; }
+.users-action-cell, .master-action-cell { text-align: right; }
+.master-name-cell strong { font: 600 16px/1.2 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.master-amount-cell { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.master-panel .mechanic-row { position: relative; margin: 12px; padding: 14px 16px 14px 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+.master-panel .mechanic-row + .mechanic-row { margin-top: 0; }
+.master-panel .mechanic-row:hover { border-color: var(--copper-light); }
+.master-panel .mechanic-row::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+.master-panel .mechanic-row .user-cell { flex: 1; min-width: 0; }
+.master-panel .master-tag { border-color: var(--copper-light); border-radius: 999px; background: color-mix(in srgb, var(--copper-light) 14%, var(--paper)); color: var(--copper); }
+.master-panel .tag-list { padding: 20px; }
+.users-note { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); font-size: 12px; }
+.mobile-users, .mobile-master { display: none; }
+@media (max-width: 1000px) {
+  .users-metric strong, .master-metric strong { font-size: 26px; }
+}
+@media (max-width: 760px) {
+  .settings-tabs > .tabs, .master-tabs > .tabs { margin-bottom: 18px; }
+  .settings-panel { padding: 16px; border-radius: var(--radius-card); }
+  .settings-form-actions { flex-direction: column; align-items: stretch; margin-top: 18px; padding: 12px; }
+  .settings-form-actions > .button { width: 100%; }
+  .settings-demo-actions { flex-direction: column; }
+  .settings-demo-actions .button { width: 100%; }
+  .users-overview, .master-overview { gap: 6px; margin-bottom: 18px; }
+  .users-metric, .master-metric { padding: 10px; }
+  .users-metric strong, .master-metric strong { font-size: 24px; }
+  .users-metric small, .master-metric small { font-size: 10px; }
+  .users-panel, .master-panel { border-radius: var(--radius-card); }
+  .users-panel .table-wrap, .master-panel .table-wrap { display: none; }
+  .mobile-users, .mobile-master { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .user-card, .master-card { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); transition: border-color 180ms var(--ease); }
+  .user-card::before, .master-card::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 999px; background: var(--copper); }
+  .user-card-top, .master-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .user-card-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .user-card-id > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .user-card-id strong, .master-card-id strong { font: 600 17px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .user-card-id small, .master-card-id small { color: var(--muted); font-size: 11px; }
+  .user-card-top .badge, .master-card-top .badge { flex: 0 0 auto; max-width: 120px; border-radius: 999px; }
+  .user-card-bottom, .master-card-bottom { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .user-card-bottom > span, .master-card-bottom > span { display: flex; flex-direction: column; gap: 2px; }
+  .user-card-bottom small, .master-card-bottom small { color: var(--muted); font-size: 10px; }
+  .user-card-bottom strong, .master-card-bottom strong { font: 600 16px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; overflow-wrap: anywhere; }
+  .master-card-bottom strong { color: var(--copper); }
+  .master-panel .mechanic-row { flex-wrap: wrap; margin: 14px; padding: 12px 12px 12px 16px; }
+  .master-panel .mechanic-row .user-cell { flex: 1 1 100%; }
+  .master-panel .mechanic-row .badge { margin-left: 3px; }
+  .master-panel .mechanic-row .icon-button { margin-left: auto; }
+  .master-panel .tag-list { padding: 14px; }
+  .users-note { margin: 14px 16px 0; }
+}
+@media (max-width: 390px) {
+  .user-card-bottom, .master-card-bottom { flex-direction: column; align-items: flex-start; }
+  .user-card-bottom .icon-button, .master-card-bottom .icon-button { align-self: flex-end; }
+}
 @media print {
   .transaction-invoice :is(.invoice-parties > div, .invoice-totals, th) { background: transparent !important; border-color: var(--line) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
+  .button, .icon-button, .sidebar, .nav-scrim, .bottom-nav::before, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .workshop-overview > .tabs button, .work-status-filters button, .work-status-filters button::before, .work-orders-table tbody tr, .transaction-panel > .tabs button, .transactions-table tbody tr, .transaction-card, .transaction-pay-panel .method-grid button, .inventory-table tbody tr, .suppliers-table tbody tr, .receipts-table tbody tr, .stock-ledger-table tbody tr, .inventory-card, .supplier-card, .receipt-card, .customers-table tbody tr, .customer-card, .customer-motors-panel .list-row, .report-tabs > .tabs button, .report-table tbody tr, .report-card, .report-receipt-row, .audit-event, .audit-event > summary, .audit-event > summary > .icon:last-child, .control-tabs > .tabs button, .control-table tbody tr, .control-panel > .list-row, .control-card, .settings-tabs > .tabs button, .master-tabs > .tabs button, .users-table tbody tr, .user-card, .master-table tbody tr, .master-card, .master-panel .mechanic-row, .tab-indicator, .modal, .modal::backdrop, .toast, .payment-success .success-ring .icon { transition: background-color 100ms, color 100ms, border-color 100ms !important; }
   .button, .icon-button, .motor-card, .motor-image img, .showroom-preview img, .photo-thumbnails button, .view-toggle button, .modal, .toast, .payment-success .success-ring .icon { transform: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   [data-navigation="page"] .page-body, [data-navigation="page"] .page-heading { animation: none; }
