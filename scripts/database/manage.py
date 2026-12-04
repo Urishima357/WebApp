@@ -49,7 +49,7 @@ def quote_ps(s):
 
 def restrict(path, directory=False):
     # Keep both the execution account and the workspace owner's account able to use it.
-    owner_path = Path('C:/Users/USER')
+    owner_path = Path.home()
     code = "$cur=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $o=(Get-Acl -LiteralPath " + quote_ps(ROOT) + ").Owner; $sid=([Security.Principal.NTAccount]$o).Translate([Security.Principal.SecurityIdentifier]).Value; $human=([Security.Principal.NTAccount]::new($env:COMPUTERNAME,'" + owner_path.name + "')).Translate([Security.Principal.SecurityIdentifier]).Value; Write-Output $cur; Write-Output $sid; Write-Output $human"
     sids = set(ps(code).splitlines()) | {'S-1-5-18', 'S-1-5-32-544'}
     inheritance = '(OI)(CI)' if directory else ''
