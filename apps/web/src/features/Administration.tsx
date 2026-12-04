@@ -584,16 +584,18 @@ export function Settings() {
         </>
       }
     >
-      <Tabs
-        options={[
-          { id: "business", label: "Usaha" },
-          { id: "payments", label: "Pembayaran" },
-          { id: "policy", label: "Kebijakan" },
-          { id: "demo", label: "Data demo" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <div className="settings-tabs">
+        <Tabs
+          options={[
+            { id: "business", label: "Usaha" },
+            { id: "payments", label: "Pembayaran" },
+            { id: "policy", label: "Kebijakan" },
+            { id: "demo", label: "Data demo" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -605,7 +607,7 @@ export function Settings() {
         }}
       >
         {tab === "business" && (
-          <Panel title="Identitas usaha">
+          <Panel className="settings-panel" title="Identitas usaha">
             <div className="form-stack narrow">
               <Field
                 label="Nama usaha"
@@ -643,7 +645,7 @@ export function Settings() {
           </Panel>
         )}
         {tab === "payments" && (
-          <Panel title="Metode pembayaran">
+          <Panel className="settings-panel" title="Metode pembayaran">
             <div className="settings-list">
               {methods.map((m) => (
                 <label key={m} className="setting-row">
@@ -679,7 +681,7 @@ export function Settings() {
           </Panel>
         )}
         {tab === "policy" && (
-          <Panel title="Kontrol operasional">
+          <Panel className="settings-panel" title="Kontrol operasional">
             <div className="form-grid">
               <Field
                 label="Batas diskon staf (%)"
@@ -729,13 +731,13 @@ export function Settings() {
           </Panel>
         )}
         {tab === "demo" ? (
-          <Panel title="Penyimpanan browser">
+          <Panel className="settings-panel settings-demo-panel" title="Penyimpanan browser">
             <p>
               Semua data di aplikasi ini adalah contoh. Jangan memasukkan data
               pribadi, kredensial, atau pembayaran nyata.
             </p>
             <ErrorMessage error={storageError} />
-            <div className="inline">
+            <div className="inline settings-demo-actions">
               <Button
                 type="button"
                 variant="secondary"
@@ -763,7 +765,7 @@ export function Settings() {
         ) : (
           <>
             <ErrorMessage error={error} />
-            <div className="form-actions">
+            <div className="form-actions settings-form-actions">
               <span className="muted">
                 {dirty ? "Perubahan belum disimpan" : "Pengaturan tersimpan"}
               </span>
@@ -830,9 +832,30 @@ export function Users() {
         </Button>
       }
     >
-      <Panel>
+      <div className="users-overview">
+        <div className="users-metric">
+          <span>Total pengguna</span>
+          <strong>{state.users.length}</strong>
+          <small>akun demo terdaftar</small>
+        </div>
+        <div className="users-metric">
+          <span>Aktif</span>
+          <strong className="success-text">
+            {state.users.filter((u) => u.active).length}
+          </strong>
+          <small>dapat digunakan</small>
+        </div>
+        <div className="users-metric">
+          <span>Nonaktif</span>
+          <strong className="amber-text">
+            {state.users.filter((u) => !u.active).length}
+          </strong>
+          <small>akses dimatikan</small>
+        </div>
+      </div>
+      <Panel className="users-panel">
         <div className="table-wrap">
-          <table>
+          <table className="users-table">
             <thead>
               <tr>
                 <th>Pengguna</th>
@@ -846,7 +869,7 @@ export function Users() {
             <tbody>
               {state.users.map((u) => (
                 <tr key={u.id}>
-                  <td>
+                  <td className="users-identity-cell">
                     <span className="user-cell">
                       <span className="avatar">{u.name[0]}</span>
                       <span>
@@ -855,11 +878,11 @@ export function Users() {
                       </span>
                     </span>
                   </td>
-                  <td>{u.role}</td>
-                  <td>
+                  <td className="users-role-cell">{u.role}</td>
+                  <td className="users-status-cell">
                     <Badge>{u.active ? "Aktif" : "Nonaktif"}</Badge>
                   </td>
-                  <td>
+                  <td className="users-action-cell">
                     <button
                       className="icon-button"
                       aria-label={`Ubah akun ${u.name}`}
@@ -873,8 +896,37 @@ export function Users() {
             </tbody>
           </table>
         </div>
+        <div className="mobile-users">
+          {state.users.map((u) => (
+            <div className="user-card" key={u.id}>
+              <div className="user-card-top">
+                <span className="user-card-id">
+                  <span className="avatar">{u.name[0]}</span>
+                  <span>
+                    <strong>{u.name}</strong>
+                    <small>@{u.username}</small>
+                  </span>
+                </span>
+                <Badge>{u.active ? "Aktif" : "Nonaktif"}</Badge>
+              </div>
+              <div className="user-card-bottom">
+                <span>
+                  <small>Role</small>
+                  <strong>{u.role}</strong>
+                </span>
+                <button
+                  className="icon-button"
+                  aria-label={`Ubah akun ${u.name}`}
+                  onClick={() => edit(u)}
+                >
+                  <Icon name="edit" size={17} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </Panel>
-      <p className="field-hint">
+      <p className="field-hint users-note">
         Akun demo tidak memiliki kata sandi. Mekanik dan pelanggan bukan
         pengguna login. Keamanan akses nyata harus diterapkan pada API.
       </p>
@@ -988,60 +1040,113 @@ export function MasterData() {
         </Button>
       }
     >
-      <Tabs
-        options={[
-          { id: "services", label: "Jasa" },
-          { id: "mechanics", label: "Mekanik / PIC" },
-          { id: "categories", label: "Kategori" },
-          { id: "units", label: "Satuan" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <Panel>
+      <div className="master-tabs">
+        <Tabs
+          options={[
+            { id: "services", label: "Jasa" },
+            { id: "mechanics", label: "Mekanik / PIC" },
+            { id: "categories", label: "Kategori" },
+            { id: "units", label: "Satuan" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
+      <div className="master-overview">
+        <div className="master-metric">
+          <span>Jasa aktif</span>
+          <strong>{state.services.filter((s) => s.active).length}</strong>
+          <small>dari {state.services.length} jasa</small>
+        </div>
+        <div className="master-metric">
+          <span>Mekanik aktif</span>
+          <strong>{state.mechanics.filter((m) => m.active).length}</strong>
+          <small>dari {state.mechanics.length} mekanik</small>
+        </div>
+        <div className="master-metric">
+          <span>Kategori & satuan</span>
+          <strong>
+            {state.categories.length + state.units.length}
+          </strong>
+          <small>pilihan master tersedia</small>
+        </div>
+      </div>
+      <Panel className="master-panel">
         {tab === "services" ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Jasa</th>
-                  <th>Tipe</th>
-                  <th>Harga jual</th>
-                  <th>Modal vendor</th>
-                  <th>Status</th>
-                  <th scope="col">
-                    <span className="sr-only">Tindakan</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.services.map((s) => (
-                  <tr key={s.id}>
-                    <td>{s.name}</td>
-                    <td>{s.type}</td>
-                    <td>{money(s.price)}</td>
-                    <td>{s.type === "Vendor Luar" ? money(s.cost) : "Tidak berlaku"}</td>
-                    <td>
-                      <Badge>{s.active ? "Aktif" : "Nonaktif"}</Badge>
-                    </td>
-                    <td>
-                      <button
-                        className="icon-button"
-                        onClick={() => edit(s)}
-                        aria-label={`Ubah jasa ${s.name}`}
-                      >
-                        <Icon name="edit" size={17} />
-                      </button>
-                    </td>
+          <>
+            <div className="table-wrap">
+              <table className="master-table">
+                <thead>
+                  <tr>
+                    <th>Jasa</th>
+                    <th>Tipe</th>
+                    <th>Harga jual</th>
+                    <th>Modal vendor</th>
+                    <th>Status</th>
+                    <th scope="col">
+                      <span className="sr-only">Tindakan</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {state.services.map((s) => (
+                    <tr key={s.id}>
+                      <td className="master-name-cell">
+                        <strong>{s.name}</strong>
+                      </td>
+                      <td className="master-type-cell">{s.type}</td>
+                      <td className="master-amount-cell">{money(s.price)}</td>
+                      <td className="master-amount-cell">
+                        {s.type === "Vendor Luar" ? money(s.cost) : "Tidak berlaku"}
+                      </td>
+                      <td className="master-status-cell">
+                        <Badge>{s.active ? "Aktif" : "Nonaktif"}</Badge>
+                      </td>
+                      <td className="master-action-cell">
+                        <button
+                          className="icon-button"
+                          onClick={() => edit(s)}
+                          aria-label={`Ubah jasa ${s.name}`}
+                        >
+                          <Icon name="edit" size={17} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mobile-master">
+              {state.services.map((s) => (
+                <div className="master-card" key={s.id}>
+                  <div className="master-card-top">
+                    <span className="master-card-id">
+                      <strong>{s.name}</strong>
+                      <small>{s.type}</small>
+                    </span>
+                    <Badge>{s.active ? "Aktif" : "Nonaktif"}</Badge>
+                  </div>
+                  <div className="master-card-bottom">
+                    <span>
+                      <small>Harga jual</small>
+                      <strong>{money(s.price)}</strong>
+                    </span>
+                    <button
+                      className="icon-button"
+                      onClick={() => edit(s)}
+                      aria-label={`Ubah jasa ${s.name}`}
+                    >
+                      <Icon name="edit" size={17} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         ) : tab === "mechanics" ? (
           <>
             {state.mechanics.map((m) => (
-              <div className="list-row" key={m.id}>
+              <div className="list-row mechanic-row" key={m.id}>
                 <span className="user-cell">
                   <span className="avatar">{m.name[0]}</span>
                   <span>
@@ -1061,7 +1166,7 @@ export function MasterData() {
             ))}
           </>
         ) : (
-          <div className="tag-list">
+          <div className="tag-list master-tags">
             {state[tab === "categories" ? "categories" : "units"].map((s) => (
               <span key={s} className="master-tag">
                 {s}
@@ -1166,81 +1271,110 @@ export function MasterData() {
 export function SystemStates() {
   const [tab, setTab] = useState("empty");
   const [dialog, setDialog] = useState(false);
+  const activeLabel =
+    tab === "empty"
+      ? "Kosong"
+      : tab === "loading"
+        ? "Memuat"
+        : tab === "offline"
+          ? "Offline"
+          : tab === "denied"
+            ? "Akses"
+            : "Validasi";
+  const activeIcon =
+    tab === "denied"
+      ? "shield"
+      : tab === "empty"
+        ? "check"
+        : tab === "loading"
+          ? "refresh"
+          : "alert";
   return (
     <Page
       title="Status sistem"
       subtitle="Contoh state antarmuka untuk implementasi dan pengujian."
       back="/pengaturan"
     >
-      <Tabs
-        options={[
-          { id: "empty", label: "Kosong" },
-          { id: "loading", label: "Memuat" },
-          { id: "offline", label: "Offline" },
-          { id: "denied", label: "Akses" },
-          { id: "error", label: "Validasi" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      <Panel>
-        {tab === "empty" && (
-          <Empty
-            title="Belum ada work order"
-            description="Mulai dengan menerima motor pelanggan."
-            action={<LinkButton to="/bengkel/baru">Terima motor</LinkButton>}
-          />
-        )}{" "}
-        {tab === "loading" && (
-          <div
-            className="skeleton-stack"
-            aria-label="Contoh memuat data"
-            role="status"
-          >
-            <span>Contoh memuat data…</span>
-            {[1, 2, 3, 4].map((i) => (
-              <div className="skeleton" key={i} />
-            ))}
-          </div>
-        )}
-        {tab === "offline" && (
-          <Empty
-            title="Koneksi terputus"
-            description="Formulir tetap tersedia. Transaksi tidak dikirim saat offline."
-            action={
-              <Button
-                variant="secondary"
-                onClick={() => setTab("empty")}
-                icon="refresh"
-              >
-                Coba lagi (contoh)
-              </Button>
-            }
-          />
-        )}{" "}
-        {tab === "denied" && (
-          <Empty
-            title="Akses dibatasi"
-            description="Gunakan akun dengan izin sesuai tugas."
-            action={<LinkButton to="/lainnya">Kembali ke menu</LinkButton>}
-          />
-        )}{" "}
-        {tab === "error" && (
-          <div className="narrow">
-            <Field
-              label="Jumlah pemakaian"
-              defaultValue={5}
-              type="number"
-              aria-invalid="true"
+      <div className="state-tabs">
+        <Tabs
+          options={[
+            { id: "empty", label: "Kosong" },
+            { id: "loading", label: "Memuat" },
+            { id: "offline", label: "Offline" },
+            { id: "denied", label: "Akses" },
+            { id: "error", label: "Validasi" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
+      <div className="state-heading">
+        <span>Pratinjau aktif</span>
+        <Badge>{activeLabel}</Badge>
+      </div>
+      <Panel className="state-panel">
+        <div className="state-preview">
+          <span className="state-preview-icon">
+            <Icon name={activeIcon} size={28} />
+          </span>
+          {tab === "empty" && (
+            <Empty
+              title="Belum ada work order"
+              description="Mulai dengan menerima motor pelanggan."
+              action={<LinkButton to="/bengkel/baru">Terima motor</LinkButton>}
             />
-            <p className="notice error" role="alert">
-              Jumlah melebihi stok. Tersedia 4 botol.
-            </p>
-            <Button variant="secondary" onClick={() => setDialog(true)}>
-              Contoh konfirmasi keluar
-            </Button>
-          </div>
-        )}
+          )}
+          {tab === "loading" && (
+            <div
+              className="skeleton-stack"
+              aria-label="Contoh memuat data"
+              role="status"
+            >
+              <span>Contoh memuat data…</span>
+              {[1, 2, 3, 4].map((i) => (
+                <div className="skeleton" key={i} />
+              ))}
+            </div>
+          )}
+          {tab === "offline" && (
+            <Empty
+              title="Koneksi terputus"
+              description="Formulir tetap tersedia. Transaksi tidak dikirim saat offline."
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => setTab("empty")}
+                  icon="refresh"
+                >
+                  Coba lagi (contoh)
+                </Button>
+              }
+            />
+          )}
+          {tab === "denied" && (
+            <Empty
+              title="Akses dibatasi"
+              description="Gunakan akun dengan izin sesuai tugas."
+              action={<LinkButton to="/lainnya">Kembali ke menu</LinkButton>}
+            />
+          )}
+          {tab === "error" && (
+            <div className="narrow">
+              <Field
+                label="Jumlah pemakaian"
+                defaultValue={5}
+                type="number"
+                aria-invalid="true"
+              />
+              <p className="notice error" role="alert">
+                Jumlah melebihi stok. Tersedia 4 botol.
+              </p>
+              <Button variant="secondary" onClick={() => setDialog(true)}>
+                Contoh konfirmasi keluar
+              </Button>
+            </div>
+          )}
+        </div>
       </Panel>
       {dialog && (
         <FormModal

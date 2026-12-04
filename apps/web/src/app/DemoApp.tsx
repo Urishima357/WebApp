@@ -264,18 +264,27 @@ function Application() {
   else if (root === "/status") content = <SystemStates />;
   else if (root === "/lainnya")
     content = (
-      <Page title="Lainnya">
-        <div className="more-menu">
+      <Page title="Lainnya" subtitle="Akses cepat ke seluruh bagian garasi.">
+        <div className="more-summary">
+          <span>Menu tersedia</span>
+          <strong>{allowed.length}</strong>
+          <small>sesuai role {user.role}</small>
+        </div>
+        <div className="more-menu demo-more-menu">
           {allowed.map((n) => (
-            <a key={n.path} href={href(n.path)}>
-              <Icon name={n.icon} />
-              <span>{n.label}</span>
+            <a key={n.path} className="more-card" href={href(n.path)}>
+              <span className="more-card-icon">
+                <Icon name={n.icon} size={20} />
+              </span>
+              <span className="more-card-label">{n.label}</span>
               <Icon name="chevron" size={17} />
             </a>
           ))}
-          <Button variant="ghost" icon="logout" onClick={logout}>
-            Keluar akun demo
-          </Button>
+          <div className="more-logout">
+            <Button variant="ghost" icon="logout" onClick={logout}>
+              Keluar akun demo
+            </Button>
+          </div>
         </div>
       </Page>
     );
@@ -832,24 +841,43 @@ function Notifications() {
   );
   return (
     <Page title="Notifikasi" back="/lainnya">
-      <Panel title="Stok perlu perhatian">
+      <div className="notification-overview">
+        <div className="notification-metric">
+          <span>Perlu perhatian</span>
+          <strong className={can && low.length ? "amber-text" : can ? "success-text" : undefined}>
+            {can ? low.length : "Tidak tersedia"}
+          </strong>
+          <small>peringatan stok aktif</small>
+        </div>
+        <div className="notification-metric">
+          <span>Akses notifikasi</span>
+          <strong>{can ? "Aktif" : "Terbatas"}</strong>
+          <small>menyesuaikan role pengguna</small>
+        </div>
+      </div>
+      <Panel className="notification-panel" title="Stok perlu perhatian">
         {can ? (
           low.length ? low.map((i) => (
-            <a className="list-row" key={i.id} href={href(`/stok/${i.id}`)}>
-              <Icon name="alert" />
-              <span>
-                <strong>{i.name}</strong>
-                <small>
-                  {stockStatus(state, i)} · minimum {i.minimum} {i.unit}
-                </small>
+            <a className="list-row notification-row" key={i.id} href={href(`/stok/${i.id}`)}>
+              <span className="notification-icon">
+                <Icon name="alert" size={18} />
               </span>
-              <Icon name="chevron" />
+              <span className="notification-body">
+                <strong>{i.name}</strong>
+                <small>Minimum {i.minimum} {i.unit}</small>
+              </span>
+              <Badge>{stockStatus(state, i)}</Badge>
+              <Icon name="chevron" size={17} />
             </a>
           )) : <Empty title="Tidak ada peringatan stok" description="Semua barang aktif berada di atas batas minimum." />
         ) : (
           <Empty title="Tidak ada notifikasi untuk role ini" />
         )}
       </Panel>
+      <p className="field-hint notification-note">
+        Peringatan dihitung dari saldo dan batas minimum master barang. Bukan
+        pengganti pemeriksaan fisik di gudang.
+      </p>
     </Page>
   );
 }
