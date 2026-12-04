@@ -1,6 +1,8 @@
 # Frontend — cakupan dan pemeriksaan
 
-## Pemetaan desain Stitch
+Dokumen ini merekam rancangan dan pengujian frontend demo sebelum integrasi. Untuk aplikasi aktif, lihat [panduan frontend](../../apps/web/README.md) dan [cakupan aplikasi](../../README.md#cakupan-aplikasi).
+
+## Pemetaan desain Stitch (arsip demo)
 
 Proyek acuan: `16675435225937797520`, 33 artboard desktop dan 22 mobile pada `designs/stitch/README.md`. Artboard terkait digabung sebagai route, tab, atau dialog; tidak dibuat 55 HTML terpisah. DM Sans dan Barlow Condensed dimuat lokal dengan sans-serif fallback.
 

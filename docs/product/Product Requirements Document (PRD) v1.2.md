@@ -222,12 +222,10 @@ Showroom dan bengkel merupakan dua proses berbeda yang berbagi pelanggan, data m
 
 Artefak pendukung:
 
-- [BPMN As-Is Pelayanan Servis dan Pembukuan Manual](<../Proses Pelayanan Servis Motor dan Pembukuan Manual Pada Bengkel Garasi Hobby Priok.bpmn>)
-- [BPMN To-Be Pelayanan Servis dan Pembukuan](<../Proses Pelayanan Servis Motor dan Pembukuan Pada Bengkel Garasi Hobby Priok (TO-BE).bpmn>)
-- [BPMN Penjualan Unit Motor dan Pencatatan Transaksi](<../Proses Penjualan Unit Motor Hobi dan Pencatatan Transaksi.bpmn>)
-- [Audit BPMN](../Audit_BPMN_Garasi_Hobby_Priok.md)
-- [Use Case Diagram](<../Use Case Garasi Hobby Priok.drawio>)
-- ERD, wireframe, dan kontrak API: belum tersedia di folder proyek; tautan ditambahkan setelah artefak selesai (target sesuai roadmap Bagian 22).
+- [BPMN To-Be pelayanan servis](../../designs/bpmn/README.md)
+- [Use Case Diagram](<Use Case Garasi Hobby Priok.drawio>)
+- [ERD/LRS](<../database/ERD Garasi Hobby Priok.drawio>) dan [referensi tampilan](../../designs/stitch/README.md)
+- BPMN As-Is, BPMN penjualan, dan audit BPMN dirujuk sebagai dokumen pendukung di luar repo.
 
 ### 8.1 Alur showroom
 
@@ -1211,13 +1209,13 @@ Fase lanjutan mencakup pembayaran parsial, piutang, cicilan, deposit, split paym
 ## References
 
 1. Ringkasan Planning Web/App Klien Garasi Hobby — file sumber belum tersedia di folder proyek. **Tindakan:** Aya melampirkan ringkasan atau transkrip ke folder proyek sebelum sign-off v1.2 agar klaim kebutuhan bisnis dapat ditelusuri.
-2. [Project Charter Sistem Informasi Operasional Garasi Hobby](../Project_Charter_Professional_Garasi_Hobby.docx).
-3. BPMN Garasi Hobby: [As-Is Servis](<../Proses Pelayanan Servis Motor dan Pembukuan Manual Pada Bengkel Garasi Hobby Priok.bpmn>), [To-Be Servis](<../Proses Pelayanan Servis Motor dan Pembukuan Pada Bengkel Garasi Hobby Priok (TO-BE).bpmn>), [Penjualan Motor](<../Proses Penjualan Unit Motor Hobi dan Pencatatan Transaksi.bpmn>).
+2. Project Charter Sistem Informasi Operasional Garasi Hobby (dokumen di luar repo).
+3. BPMN Garasi Hobby: [To-Be Servis](../../designs/bpmn/README.md); As-Is Servis dan Penjualan Motor dirujuk di luar repo.
 4. Rekaman Wawancara Klien Bagian Pertama — file sumber belum tersedia di folder proyek. **Tindakan:** Aya melampirkan rekaman atau transkrip sebelum sign-off v1.2.
 5. Rekaman Wawancara Klien Bagian Kedua — file sumber belum tersedia di folder proyek. **Tindakan:** Aya melampirkan rekaman atau transkrip sebelum sign-off v1.2.
 
 [1]: #references "Ringkasan Planning Web/App Klien Garasi Hobby"
-[2]: ../Project_Charter_Professional_Garasi_Hobby.docx "Project Charter Sistem Informasi Operasional Garasi Hobby"
+[2]: #references "Project Charter Sistem Informasi Operasional Garasi Hobby"
 [3]: #references "BPMN Garasi Hobby"
 [4]: #references "Rekaman Wawancara Klien Bagian Pertama"
 [5]: #references "Rekaman Wawancara Klien Bagian Kedua"

@@ -488,24 +488,6 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 .workshop-table td, .workshop-table th { padding-left: 18px; padding-right: 18px; }
 .workshop-table table { white-space: normal; }
 .workshop-table .vehicle-cell { flex-wrap: wrap; gap: 8px; }
-.login-screen { display: grid; grid-template-columns: 58% 42%; min-height: 100dvh; background: var(--canvas); }
-.login-form-side { display: flex; flex-direction: column; padding: 48px clamp(32px, 6vw, 90px) 28px; }
-.login-form-side > .brand { padding: 0; font-size: 34px; }
-.login-form { width: 100%; max-width: 450px; margin: auto; padding: 34px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.login-form h1 { font-size: 42px; margin-bottom: 12px; }
-.login-form > .muted { font-size: 14px; margin-bottom: 28px; }
-.login-form .field { margin-bottom: 23px; }
-.login-form select { min-height: 50px; }
-.login-form .button { min-height: 50px; }
-.login-disclaimer { margin-top: 18px; font-size: 12px; color: var(--muted); }
-.login-footer { padding-top: 20px; margin-top: 26px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-.login-photo { position: relative; min-height: 650px; overflow: hidden; }
-.login-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-position: 52% center; }
-.login-photo::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, #17231be8); }
-.login-photo-caption { position: absolute; inset: auto 36px 40px; z-index: 1; color: white; }
-.login-photo-caption > span { color: #eee9da; font-size: 14px; }
-.login-photo-caption h2 { font: 600 clamp(36px, 4vw, 60px)/1.02 "Barlow Condensed", Arial, sans-serif; margin: 12px 0 20px; }
-.login-photo-caption small { color: #eee9da; font-size: 12px; }
 .modal-open, .nav-open { overflow: hidden; }
 .modal { padding: 0; width: min(560px, calc(100% - 40px)); max-height: 88dvh; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 70px #19231c30; opacity: 0; transform: translateY(16px) scale(.97); transition: opacity 180ms var(--ease), transform 180ms var(--ease), display 180ms allow-discrete, overlay 180ms allow-discrete; }
 .modal.wide { width: min(820px, calc(100% - 40px)); }
@@ -593,8 +575,6 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .report-metrics, .stock-detail-strip { gap: 12px; }
   .report-metrics .panel, .stock-detail-strip .panel { padding: 16px; }
   .stat-money { font-size: 22px; }
-  .login-form-side { padding-inline: 30px; }
-  .login-form { padding: 26px; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; font-size: 16px; }
@@ -767,20 +747,6 @@ dd { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
   .task-view .toast { bottom: 20px; }
   .global-notice { font-size: 13px; padding: 13px 16px; }
   .demo-note { padding-top: 14px; font-size: 12px; }
-  .login-screen { display: flex; flex-direction: column; background: var(--canvas); }
-  .login-form-side { padding: 22px 20px 24px; min-height: 0; flex: 1; }
-  .login-form-side > .brand { font-size: 30px; margin-bottom: 30px; }
-  .login-form-side .brand-emblem { width: 42px; height: 42px; }
-  .login-form { max-width: 460px; margin: 12px auto 30px; padding: 26px; }
-  .login-form h1 { font-size: 38px; }
-  .login-form > .muted { font-size: 14px; margin-bottom: 25px; }
-  .login-footer { text-align: center; margin-top: auto; }
-  .login-photo { display: block; order: -1; min-height: 190px; height: clamp(190px, 27dvh, 260px); }
-  .login-photo > img { object-position: 50% 55%; }
-  .login-photo::after { inset: 45% 0 0; background: linear-gradient(transparent, #17231bd9); }
-  .login-photo-caption { inset: auto 20px 15px; }
-  .login-photo-caption h2, .login-photo-caption > span { display: none; }
-  .login-photo-caption small { font-size: 12px; }
   .modal, .modal.wide { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; transform: translateY(48px); padding-bottom: env(safe-area-inset-bottom); }
   .modal[open] { transform: none; }
   @starting-style { .modal[open] { transform: translateY(48px); opacity: 0; } }

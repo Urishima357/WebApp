@@ -27,11 +27,13 @@ class PilotSession
     {
         $credentials = $request->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:72']);
         $credentials['email'] = strtolower($credentials['email']);
-        if (strlen($credentials['password']) > 72 || !Auth::attempt($credentials)) {
+        if (strlen($credentials['password']) > 72 || str_contains($credentials['password'], "\0")
+            || !Auth::attempt($credentials + ['is_active' => true])) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
 
         $request->session()->regenerate();
+        $request->session()->put('pilot_session_version', $request->user()->session_version);
         return $this->show($request);
     }
 

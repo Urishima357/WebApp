@@ -2,7 +2,7 @@
 
 Tanggal: 8 November 2026.
 
-File: `../../ERD Garasi Hobby Priok.drawio`.
+File: [ERD Garasi Hobby Priok.drawio](<../../docs/database/ERD Garasi Hobby Priok.drawio>).
 
 ## Sumber dan cakupan
 

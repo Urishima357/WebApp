@@ -41,7 +41,7 @@ function inspectContrast() {
       if (style.backgroundImage !== "none") unknown = true;
       layers.push(rgb(style.backgroundColor));
     }
-    if (unknown || el.closest(".login-photo-caption")) { images.push(el.textContent.trim().slice(0, 40)); continue; }
+    if (unknown) { images.push(el.textContent.trim().slice(0, 40)); continue; }
     for (const layer of layers.reverse()) bg = blend(layer, bg);
     const fg = blend(rgb(s.color), bg), ls = [lum(fg), lum(bg)].sort((a, b) => b - a), ratio = (ls[0] + .05) / (ls[1] + .05);
     const large = parseFloat(s.fontSize) >= 24 || parseFloat(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700;
@@ -53,12 +53,22 @@ function inspectContrast() {
 const results = [];
 try {
   await cdp("Emulation.setDeviceMetricsOverride", { width: Number(process.argv[3] || 1440), height: 960, deviceScaleFactor: 1, mobile: false });
-  for (const path of ["ringkasan", "bengkel", "bengkel/WO-2611-0042", "motor", "motor/v1", "motor/v1/edit", "stok", "stok/i1", "transaksi", "pelanggan", "supplier", "penerimaan", "laporan", "kontrol", "audit", "pengaturan", "pengaturan/pengguna", "pengaturan/master", "status", "masuk"]) {
-    await js(`location.hash = ${JSON.stringify(`/${path}`)}`);
-    await delay(300);
-    await js("document.fonts.ready");
-    results.push({ path, ...await js(`(${inspectContrast.toString()})()`) });
+  const navigation = await js(`Array.from(document.querySelectorAll('.operations-sidebar nav a'), a => a.hash)`);
+  for (const hash of navigation.length ? navigation : [""]) {
+    if (hash) {
+      await js(`location.hash = ${JSON.stringify(hash)}`);
+      for (let i = 0; i < 100; i++) {
+        if (await js(`!!document.querySelector(${JSON.stringify(`.operations-sidebar a[href="${hash}"][aria-current="page"]`)}) && !!document.querySelector('.page-body .panel, .page-body [role="alert"]')`)) break;
+        if (i === 99) assert.fail(`Page did not load: ${hash}`);
+        await delay(50);
+      }
+    }
+    await js("document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))");
+    const result = await js(`(${inspectContrast.toString()})()`);
+    assert(result.checked > 0, "No visible solid-background text measured");
+    results.push({ path: hash || "masuk", ...result });
   }
+  if (!navigation.length) console.log("Signed out: checked login only.");
   console.log(JSON.stringify(results.filter(r => r.failures.length), null, 2));
   assert(results.every(r => !r.failures.length), "Text contrast failures recorded in contrast.json");
 } finally {

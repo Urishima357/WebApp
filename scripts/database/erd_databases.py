@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 import manage as mysql
 
-SOURCE=mysql.ROOT/'ERD Garasi Hobby Priok.drawio'
+SOURCE=mysql.ROOT/'docs/database/ERD Garasi Hobby Priok.drawio'
 OUTPUT=mysql.ROOT/'apps/api/database/erd'
 DATABASES={'LRS Servis':'garasi_hobby_servis','LRS Penjualan':'garasi_hobby_showroom'}
 

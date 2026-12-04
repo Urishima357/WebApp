@@ -11,7 +11,7 @@ export const href = (path: string) => `#${path}`;
 export function go(path: string) {
   location.hash = path;
 }
-export function Icon({ name, size = 20 }: { name: string; size?: number }) {
+export function Icon({ name, size = 20 }: { name: string; size?: number | string }) {
   const aliases: Record<string, string> = { back: "arrow", down: "chevron", close: "plus", list: "menu" };
   const file = aliases[name] || name;
   return (
@@ -147,12 +147,14 @@ export function Page({
   subtitle,
   action,
   back,
+  icon,
   children,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
   back?: string;
+  icon?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -169,6 +171,7 @@ export function Page({
               <Icon name="back" />
             </a>
           )}
+          {icon && <span className="ops-heading-icon"><Icon name={icon} size={25} /></span>}
           <div>
             <h1 tabIndex={-1} ref={ref}>
               {title}

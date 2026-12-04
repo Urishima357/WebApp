@@ -14,7 +14,7 @@ Runtime lokal: MySQL Community 8.4.13 LTS dengan InnoDB, database `garasi_hobby`
 
 Implementasi fisik: 42 tabel bisnis/pendukung ditambah `schema_versions` untuk journal tiga migration SQL. `payment_allocations` belum dibuat dan trigger menolak KOR sampai keputusan bisnis ditutup. Tidak ada password owner aplikasi bawaan atau data pelanggan uji dalam database utama. SQL fisik berada di `apps/api/database/sql/`; backend Laravel belum diinstal.
 
-Acuan: [PRD v1.2](<../../Product Requirements Document (PRD) v1.2.md>), [ERD/LRS](<../../ERD Garasi Hobby Priok.drawio>), dan [catatan konversi](../../designs/erd/CATATAN_KONVERSI.md). Ketentuan PRD menjadi baseline; keputusan tambahan di sini berstatus usulan teknis, bukan sign-off bisnis.
+Acuan: [PRD v1.2](<../../../product/Product Requirements Document (PRD) v1.2.md>), [ERD/LRS](<../../ERD Garasi Hobby Priok.drawio>), dan [catatan konversi](../../../../designs/erd/CATATAN_KONVERSI.md). Ketentuan PRD menjadi baseline; keputusan tambahan di sini berstatus usulan teknis, bukan sign-off bisnis.
 
 ## Cakupan dan tahap berikutnya
 

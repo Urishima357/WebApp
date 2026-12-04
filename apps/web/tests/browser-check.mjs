@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-// ponytail: Chromium CDP only; use a device lab when physical touch/keyboard coverage is required.
+// Connect to an isolated Chromium test browser with the app open. This test
+// does not create or modify business data. Start from a signed-out session.
 const port = Number(process.argv[2]);
 assert(Number.isInteger(port) && port > 0 && port <= 65535, "Pass the test browser's CDP port.");
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -11,254 +10,161 @@ const target = targets.find((t) => t.type === "page" && /^http:\/\/(127\.0\.0\.1
 assert(target, "Open the local app on port 5180 in an isolated test browser first.");
 const socket = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
-let id = 0;
-const pending = new Map(), errors = [], evidence = [];
+const pending = new Map(), errors = [];
+let nextId = 0;
 socket.onmessage = ({ data }) => {
-  const message = JSON.parse(data);
-  if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails);
-  const call = pending.get(message.id);
+  const msg = JSON.parse(data);
+  if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.text);
+  const call = pending.get(msg.id);
   if (!call) return;
-  pending.delete(message.id);
+  pending.delete(msg.id);
   clearTimeout(call.timeout);
-  if (message.error) call.reject(new Error(JSON.stringify(message.error)));
-  else call.resolve(message.result);
+  if (msg.error) call.reject(new Error(msg.error.message));
+  else call.resolve(msg.result);
 };
 function cdp(method, params = {}) {
   return new Promise((resolve, reject) => {
-    const call = ++id;
-    const timeout = setTimeout(() => { pending.delete(call); reject(new Error(`Timeout: ${method}`)); }, 8000);
-    pending.set(call, { resolve, reject, timeout });
-    socket.send(JSON.stringify({ id: call, method, params }));
+    const id = ++nextId;
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`Timeout: ${method}`)); }, 8000);
+    pending.set(id, { resolve, reject, timeout });
+    socket.send(JSON.stringify({ id, method, params }));
   });
 }
 async function js(expression) {
   const result = await cdp("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-  assert(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
+  assert(!result.exceptionDetails, "Evaluation failed");
   return result.result.value;
 }
-async function wait(expression) {
-  for (let i = 0; i < 60; i++) { if (await js(expression)) return; await delay(50); }
-  throw new Error(`Condition did not settle: ${expression}`);
+async function waitFor(selector) {
+  for (let i = 0; i < 100; i++) {
+    if (await js(`!!document.querySelector(${JSON.stringify(selector)})`)) return;
+    await delay(50);
+  }
+  assert.fail(`Condition did not settle: ${selector}`);
+}
+async function viewport(width, height = 900) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  await js("document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))");
+  const size = await js("[innerWidth, document.documentElement.scrollWidth, document.querySelectorAll('h1').length]");
+  assert.deepEqual(size, [width, width, 1]);
 }
 async function click(selector) {
-  const point = await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e || e.disabled || e.closest('[inert]')) return null; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+  const point = await js(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el || el.disabled) return null;
+    el.scrollIntoView({block: 'center'});
+    const r = el.getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2};
+  })()`);
   assert(point, `Control not available: ${selector}`);
-  await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
   await cdp("Input.dispatchMouseEvent", { type: "mousePressed", ...point, button: "left", clickCount: 1 });
   await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", ...point, button: "left", clickCount: 1 });
 }
-async function key(key, code = key, modifiers = 0) {
-  const keyCode = { Escape: 27, Tab: 9, Enter: 13, ArrowRight: 39, ArrowDown: 40, ArrowUp: 38 }[key] || 0;
-  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key, code, modifiers, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
-  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code, modifiers, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode });
+async function key(value, shift = false) {
+  const input = { key: value, code: value === " " ? "Space" : value, modifiers: shift ? 8 : 0,
+    windowsVirtualKeyCode: { Tab: 9, Enter: 13, " ": 32 }[value] };
+  await cdp("Input.dispatchKeyEvent", { ...input, type: "keyDown" });
+  await cdp("Input.dispatchKeyEvent", { ...input, type: "keyUp" });
 }
-async function fill(selector, text) {
-  await click(selector);
-  await key("a", "KeyA", 2);
-  await cdp("Input.insertText", { text });
-}
-function check(name, data, condition = true) {
-  evidence.push({ name, pass: !!condition, data });
-  assert(condition, `${name}: ${JSON.stringify(data)}`);
-}
-async function health() {
-  await js("document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))");
-  return js(`(() => {
-    const visible=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.visibility!=='hidden'&&s.display!=='none'&&r.width&&r.height&&!e.closest('[inert]');};
-    return {width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelectorAll('h1').length,svg:document.querySelectorAll('svg').length,
-      broken:[...document.images].filter(i=>visible(i)&&i.complete&&!i.naturalWidth).map(i=>i.src),
-      nameless:[...document.querySelectorAll('button,a[href],select')].filter(e=>visible(e)&&!e.textContent.trim()&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')&&!e.labels?.length).map(e=>e.outerHTML.slice(0,120)),
-      pointer:[...document.querySelectorAll('button:not(:disabled),a[href],select:not(:disabled),summary')].filter(e=>visible(e)&&getComputedStyle(e).cursor!=='pointer').map(e=>e.outerHTML.slice(0,100))};
-  })()`);
-}
-const paths = ["ringkasan", "bengkel", "motor", "stok", "transaksi", "pelanggan", "supplier", "penerimaan", "laporan", "kontrol", "audit", "pengaturan"];
-let width = 1440;
-async function viewport(value) {
-  width = value;
-  await cdp("Emulation.setDeviceMetricsOverride", { width, height: 960, deviceScaleFactor: 1, mobile: false });
-  await js("new Promise(r => requestAnimationFrame(r))");
-  await wait(`innerWidth === ${width}`);
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-}
-async function navigate(path) {
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-  if (width <= 760) {
-    await click("button[aria-controls=sidebar]");
-    await wait("document.querySelector('.sidebar.open') && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(document.querySelector('.sidebar')).transform)");
-  }
-  await click(`.sidebar a[href='#/${path}']`);
-  await wait(`location.hash === '#/${path}' && !document.querySelector('.sidebar.open')`);
-  await delay(220);
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-}
-const out = join(process.env.LOCALAPPDATA, "Temp", "opencode", "garasi-ui-evidence");
-mkdirSync(out, { recursive: true });
+
+const submitLogin = '.login-form button[type="submit"]';
+const passwordField = '.login-form input[name="password"]';
+const passwordToggle = '.login-password-toggle';
 try {
   await cdp("Runtime.enable");
-  await cdp("Page.enable");
-  await cdp("Page.handleJavaScriptDialog", { accept: true }).catch(() => {});
-  if (await js("!!document.querySelector('.login-screen')")) {
-    await click("button[type=submit]");
-    await wait("location.hash === '#/ringkasan'");
-    check("Login demo", await js("document.querySelector('h1').textContent"));
+  await waitFor(passwordField);
+  assert.equal(await js("document.querySelectorAll('.login-form form').length"), 1);
+  assert.equal(await js("document.querySelectorAll('a[href*=pilot]').length"), 0);
+  assert(await js("document.querySelector('.login-backdrop').decode().then(() => true)"));
+  for (const [width, height] of [[320, 640], [375, 812], [768, 1024], [812, 375], [1440, 900]]) {
+    await viewport(width, height);
+    assert(await js(`Array.from(document.querySelectorAll('.login-form :is(input, button, summary)'), el => el.getBoundingClientRect()).every(r => r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth)`));
+    assert(await js(`(() => {
+      const card = document.querySelector('.login-form').getBoundingClientRect();
+      const brand = document.querySelector('.login-header').getBoundingClientRect();
+      return card.top >= brand.bottom && Math.abs((card.left + card.right) / 2 - innerWidth / 2) < 1;
+    })()`));
   }
-  for (const size of [320, 375, 768, 1024, 1440]) {
-    await viewport(size);
-    for (const path of paths) {
-      await navigate(path);
-      const data = await health();
-      check(`${size}: /${path}`, data, data.scroll <= data.width && data.h1 === 1 && data.svg === 0 && !data.broken.length && !data.nameless.length && !data.pointer.length);
+  console.log("PASS responsive login at 320, 375, 768, 812 landscape, and 1440 px; 44 px targets; workshop photo loaded and centered card clears the brand.");
+
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  assert(await js(`!getComputedStyle(document.querySelector(${JSON.stringify(submitLogin)})).transitionProperty.includes('transform')`));
+  for (const width of [375, 1440]) {
+    await viewport(width);
+    await click(submitLogin);
+    assert.equal(await js("document.activeElement.name"), "email");
+    await key("Tab");
+    assert.equal(await js("document.activeElement.name"), "password");
+    await key("Tab");
+    assert(await js("document.activeElement.matches('.login-password-toggle:focus-visible') && getComputedStyle(document.activeElement).outlineStyle === 'solid'"));
+    await key(" ");
+    assert.equal(await js(`document.querySelector(${JSON.stringify(passwordField)}).type`), "text");
+    await click(passwordToggle);
+    assert.equal(await js(`document.querySelector(${JSON.stringify(passwordField)}).type`), "password");
+    await key("Tab", true);
+    assert.equal(await js("document.activeElement.name"), "password");
+    await key("Tab");
+    await key("Tab");
+    assert(await js("document.activeElement.matches('.login-help summary:focus-visible')"));
+    await key(" ");
+    assert(await js("document.querySelector('.login-help').open && document.querySelector('.login-help p').innerText.includes('Hubungi pengelola')"));
+    await click('.login-help summary');
+    assert(await js("!document.querySelector('.login-help').open"));
+  }
+  console.log("PASS empty submit focuses Email; Tab reaches password, visibility and help; Space reveals password and opens help; clicks hide password and close help; reduced motion disables spatial transition.");
+
+  const { GARASI_TEST_EMAIL: email, GARASI_TEST_PASSWORD: password } = process.env;
+  assert.equal(Boolean(email), Boolean(password), "Set both GARASI_TEST_EMAIL and GARASI_TEST_PASSWORD, or neither.");
+  if (email && password) {
+    await click('.login-form input[name="email"]');
+    await cdp("Input.insertText", { text: email });
+    await click('.login-form input[name="password"]');
+    await cdp("Input.insertText", { text: password });
+    await click('.login-form button[type="submit"]');
+    await waitFor(".operations-shell .page-body");
+    if (await js("!!document.querySelector('.operations-sidebar a[href=\"#/ringkasan\"]')")) {
+      await waitFor('.workshop-summary');
+      assert.equal(await js("document.querySelector('h1').textContent"), "Ringkasan");
+      for (const width of [1440, 375]) {
+        await viewport(width);
+        await click('.workshop-summary a[href="#/bengkel"]');
+        await waitFor('.page-body .ops-grid');
+        await click(`${width <= 760 ? '.operations-bottom-nav' : '.operations-sidebar'} a[href="#/ringkasan"]`);
+        await waitFor('.workshop-summary');
+      }
+      await viewport(1440);
+      await click('.workshop-summary a[href="#/penerimaan"]');
+      await waitFor('.page-body .ops-grid');
+      await click('.operations-sidebar a[href="#/ringkasan"]');
+      await waitFor('.workshop-summary');
+      const summaryRequests = "performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('/pilot/api/summary')).length";
+      const beforeReload = await js(summaryRequests);
+      await click('.page-actions button');
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (await js(`${summaryRequests} > ${beforeReload} && !document.querySelector('.page-actions button')?.disabled`)) break;
+        if (attempt === 99) assert.fail("Ringkasan reload did not complete");
+        await delay(50);
+      }
+      await click('.workshop-summary a[href="#/stok"]');
+      console.log("PASS Owner starts on Ringkasan; mobile/desktop dashboard links open Bengkel, Barang Masuk, and Stok.");
+    } else {
+      await click('.operations-sidebar a[href="#/stok"]');
     }
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await js("document.querySelector('h1')?.textContent === 'Stok' && !!document.querySelector('.page-body > .panel')")) break;
+      if (attempt === 99) assert.fail("The Stok view did not load");
+      await delay(50);
+    }
+    await viewport(375);
+    await click('.operations-bottom-nav a[href="#/lainnya"]');
+    await waitFor(".more-menu");
+    await click(".more-menu .button");
+    await waitFor('input[autocomplete="current-password"]');
+    console.log("PASS Laravel login, stock data, mobile menu, and logout.");
+  } else {
+    console.log("SKIP authenticated UI flow (no test account supplied).");
   }
-  await navigate("bengkel");
-  for (const index of [1, 2, 3, 4, 5, 6]) {
-    await click(`.work-status-filters button:nth-child(${index})`);
-    check(`Workshop status filter ${index}`, await js("document.querySelector('.work-status-filters button[aria-pressed=true]')?.textContent"), await js(`document.querySelector('.work-status-filters button:nth-child(${index})').getAttribute('aria-pressed') === 'true'`));
-  }
-  await click(".work-status-filters button:first-child");
-  await navigate("motor");
-  await click(".view-toggle button:last-child");
-  check("Showroom list", await js("!!document.querySelector('table')"), await js("!!document.querySelector('table')"));
-  await click(".view-toggle button:first-child");
-  await click(".tabs button:last-of-type");
-  check("Showroom empty state", await js("document.querySelector('.empty')?.textContent"), await js("!!document.querySelector('.empty')"));
-  await click(".tabs button:first-of-type");
-  await key("ArrowRight");
-  check("Tab keyboard", await js("document.activeElement.textContent"), await js("document.activeElement.getAttribute('aria-selected') === 'true'"));
-  await click(".tabs button:first-of-type");
-  await fill(".search input", "tidak-ada-motor-ini");
-  check("Search empty", await js("document.querySelector('.empty')?.textContent"), await js("!!document.querySelector('.empty')"));
-  await click(".search button");
-  await click(".motor-card");
-  await wait("!!document.querySelector('.photo-thumbnails')");
-  const photoTransition = await js("({name:getComputedStyle(document.querySelector('.detail-motor-photo')).viewTransitionName,animations:document.getAnimations().filter(a=>a.playState==='running').length})");
-  check("Catalog photo continuity", photoTransition, photoTransition.name.startsWith('motor-'));
-  for (const n of [2, 3, 1]) await click(`.photo-thumbnails button:nth-child(${n})`);
-  check("Photo thumbnails", await js("document.querySelector('.photo-thumbnails .active').getAttribute('aria-label')"));
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-  await click(".page-actions a");
-  await wait("!!document.querySelector('.form-grid')");
-  const editorHealth = await health();
-  check("Vehicle editor layout", editorHealth, editorHealth.scroll <= editorHealth.width && !editorHealth.broken.length);
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-  const visualShots = [["motor", "showroom-desktop"], ["bengkel", "workshop-desktop"]];
-  for (const [path, name] of visualShots) {
-    await navigate(path);
-    const shot = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
-    writeFileSync(join(out, `${name}.png`), Buffer.from(shot.data, "base64"));
-  }
-  await navigate("pelanggan");
-  await click(".page-actions button");
-  await click("dialog button[type=submit]");
-  check("Empty form validation", await js("document.querySelector('dialog input:invalid')?.validationMessage"), await js("!!document.querySelector('dialog input:invalid')"));
-  await fill("dialog input", "Uji UI (data contoh)");
-  await click("dialog button[type=submit]");
-  await wait("!document.querySelector('dialog')");
-  check("Save customer", await js("document.querySelector('table').textContent.includes('Uji UI (data contoh)')"), await js("document.querySelector('table').textContent.includes('Uji UI (data contoh)')"));
-  await viewport(390);
-  await click("button[aria-controls=sidebar]");
-  await wait("document.querySelector('.sidebar.open') && document.activeElement === document.querySelector('.sidebar a')");
-  await key("Tab", "Tab", 8);
-  check("Drawer focus trap", await js("document.activeElement.className"), await js("document.activeElement.classList.contains('account')"));
-  await key("Escape");
-  check("Drawer Escape focus", await js("document.activeElement.getAttribute('aria-controls')"), await js("document.activeElement.getAttribute('aria-controls') === 'sidebar'"));
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-  await click(".topbar button.avatar");
-  await wait("!!document.querySelector('dialog[open]')");
-  check("Account bottom sheet opens", await js("document.querySelector('dialog').getBoundingClientRect().bottom"), await js("document.querySelector('dialog').open"));
-  await wait("document.getAnimations().every(a => a.playState !== 'running')");
-  await key("Escape");
-  await wait("!document.querySelector('dialog')");
-  check("Dialog Escape focus", await js("document.activeElement.getAttribute('aria-label')"), await js("document.activeElement.getAttribute('aria-label') === 'Akun demo'"));
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await click("button[aria-controls=sidebar]");
-  await wait("['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(document.querySelector('.sidebar')).transform)");
-  const reduced = await js("({matches:matchMedia('(prefers-reduced-motion: reduce)').matches,animations:document.querySelector('.sidebar').getAnimations().length})");
-  check("Reduced motion drawer", reduced, reduced.matches && reduced.animations === 0);
-  await key("Escape");
-  await cdp("Emulation.setEmulatedMedia", { features: [] });
-  await navigate("bengkel");
-  const cards = await js("({cards:[...document.querySelectorAll('.mobile-work-orders .work-order-card')].filter(e=>e.getBoundingClientRect().width>0).length,desktop:getComputedStyle(document.querySelector('.desktop-work-orders')).display})");
-  check("Mobile service cards, not squeezed table", cards, cards.cards > 0 && cards.desktop === 'none');
-  await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }).then(shot => writeFileSync(join(out, "workshop-mobile.png"), Buffer.from(shot.data, "base64")));
-  await click(".mobile-work-orders .work-order-card");
-  await wait("!!document.querySelector('.detail-summary')");
-  const detailHealth = await health();
-  check("Mobile work detail layout", detailHealth, detailHealth.scroll <= detailHealth.width && !detailHealth.broken.length);
-  await viewport(1440);
-  await navigate("ringkasan");
-  await viewport(390);
-  await click(".revenue-details summary");
-  check("Mobile revenue disclosure", await js("document.querySelector('.revenue-details').open"), await js("document.querySelector('.revenue-details').open"));
-  await click(".revenue-details summary");
-  await viewport(1440);
-  for (const destination of ["/laporan?status=Pending", "/laporan?status=Failed", "/laporan?status=Expired", "/kontrol", "/bengkel?status=Inspeksi", "/bengkel?status=Menunggu%20Persetujuan", "/bengkel?status=Menunggu%20Barang", "/bengkel?status=Dikerjakan", "/bengkel?status=Siap%20Diambil", "/motor?status=Tersedia", "/motor?status=Reserved", "/motor?status=Terjual"]) {
-    await click(`.route-view a[href='#${destination}']`);
-    await wait(`location.hash === ${JSON.stringify(`#${destination}`)}`);
-    await delay(240);
-    check(`Dashboard link ${destination}`, await js("document.querySelector('h1').textContent"));
-    await navigate("ringkasan");
-  }
-  for (const selector of [".page-actions a", ".workbench-jobs .panel-heading a", ".vehicle-cell", ".workbench-stock .panel-heading a", ".low-stock-list > a", ".showroom-preview"]) {
-    await click(selector);
-    await wait("location.hash !== '#/ringkasan'");
-    check(`Dashboard control ${selector}`, await js("location.hash"));
-    await delay(220);
-    await navigate("ringkasan");
-  }
-  await click("select[aria-label='Periode pendapatan']");
-  await key("ArrowDown", "ArrowDown");
-  await key("Enter", "Enter");
-  check("Revenue period selector", await js("document.querySelector('.revenue-top').textContent"), await js("document.querySelector('select[aria-label=\"Periode pendapatan\"]').value === 'all'"));
-  await click(".topbar a.notification-button");
-  await wait("location.hash === '#/notifikasi'");
-  check("Stock notifications", await js("document.querySelector('h1').textContent"));
-  await navigate("pengaturan");
-  await click(".tabs button:last-of-type");
-  await click("a[href='#/status']");
-  await wait("location.hash === '#/status' && document.querySelectorAll('.tabs button').length === 5 && document.querySelector('h1').textContent === 'Status sistem'");
-  for (const index of [1, 2, 3, 4, 5]) {
-    await click(`.tabs button:nth-of-type(${index})`);
-    check(`System state ${index}`, await js("document.querySelector('.panel').textContent.trim().slice(0,120)"));
-  }
-  await navigate("motor");
-  await click(".sidebar a[href='#/bengkel']");
-  await wait("location.hash === '#/bengkel'");
-  await click(".sidebar a[href='#/stok']");
-  await wait("location.hash === '#/stok' && document.querySelector('h1').textContent === 'Suku cadang'");
-  check("Rapid navigation does not block input", await js("location.hash"));
-  await navigate("ringkasan");
-  await wait("innerWidth === 1440");
-  await delay(100);
-  if (await js("!!document.querySelector('.toast button')")) await click(".toast button");
-  await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 800, y: 70 });
-  const shot = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
-  writeFileSync(join(out, "desktop.png"), Buffer.from(shot.data, "base64"));
-  await viewport(390);
-  await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }).then(shot => writeFileSync(join(out, "mobile.png"), Buffer.from(shot.data, "base64")));
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  const users = await js("JSON.parse(localStorage.getItem('garasi-hobby-demo-v1')).users.filter(u=>u.active).map(u=>({id:u.id,role:u.role}))");
-  for (const user of users) {
-    const path = user.role === 'Owner' ? 'ringkasan' : user.role === 'Staf Showroom' ? 'motor' : user.role === 'Staf Gudang' ? 'stok' : 'bengkel';
-    await js(`sessionStorage.setItem('gh-demo-user', ${JSON.stringify(user.id)}); location.hash = ${JSON.stringify(`/${path}`)}`);
-    await cdp("Page.reload");
-    await wait("!!document.querySelector('.app-shell') && !!document.querySelector('h1')");
-    const roleHealth = await health();
-    check(`Mobile role ${user.role}`, roleHealth, roleHealth.h1 === 1 && roleHealth.scroll <= roleHealth.width && !roleHealth.broken.length && !roleHealth.nameless.length);
-  }
-  await js("sessionStorage.setItem('gh-demo-user', JSON.parse(localStorage.getItem('garasi-hobby-demo-v1')).users.find(u=>u.role==='Owner').id); location.hash='/ringkasan'");
-  await cdp("Page.reload");
-  await wait("!!document.querySelector('.revenue-panel')");
-  await cdp("Emulation.setEmulatedMedia", { features: [] });
-  check("Console errors", errors, errors.length === 0);
-  console.log(`${evidence.length} browser checks passed. ${out}`);
-} catch (error) {
-  const debug = await js("({width:innerWidth,hash:location.hash,active:document.activeElement.outerHTML.slice(0,400),sidebar:document.querySelector('.sidebar')?.className, transform:getComputedStyle(document.querySelector('.sidebar')).transform,menu:document.querySelector('button[aria-controls=sidebar]').getBoundingClientRect().toJSON(),elementAtMenu:(()=>{const r=document.querySelector('button[aria-controls=sidebar]').getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,300)})()})");
-  writeFileSync(join(out, 'debug.json'), JSON.stringify(debug, null, 2));
-  const shot = await cdp("Page.captureScreenshot", { format: "png" });
-  writeFileSync(join(out, "failure.png"), Buffer.from(shot.data, "base64"));
-  throw error;
+  assert.deepEqual(errors, []);
 } finally {
-  writeFileSync(join(out, "checks.json"), JSON.stringify(evidence, null, 2));
   socket.close();
 }

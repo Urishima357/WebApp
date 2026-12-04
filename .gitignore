@@ -13,3 +13,7 @@ dist/
 # Python database tooling cache
 __pycache__/
 *.py[cod]
+
+# Office temporary files and Claude Code worktrees
+.~lock.*#
+/.claude/worktrees/

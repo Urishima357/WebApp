@@ -1,0 +1,49 @@
+.workshop-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.workshop-summary .panel { margin: 0; }
+.workshop-summary .summary-lead {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(23px, 3vw, 42px);
+  background: var(--ink);
+  color: var(--paper);
+}
+.summary-lead-copy { flex: 1 1 17rem; min-width: 0; }
+.workshop-summary h2 { display: flex; align-items: center; gap: 8px; }
+.summary-lead h2 .icon { color: var(--copper-light); }
+.summary-status h2 .icon, .summary-inventory h2 .icon { color: var(--copper); }
+.summary-lead .button { margin-top: 18px; }
+.summary-roller { display: grid; place-items: center; width: min(34%, 200px); min-height: 142px; align-self: stretch; border: 1px solid #687269; border-radius: 12px; color: var(--copper-light); background: repeating-linear-gradient(to bottom, #343b35 0 16px, #434a42 16px 17px); }
+.summary-lead .button { color: var(--ink); }
+.summary-lead .button:focus-visible { outline-color: var(--copper-light); }
+.summary-total, .summary-count {
+  font: 600 54px/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.summary-total { margin-block: 4px 8px; font-size: clamp(60px, 7vw, 94px); }
+.summary-count { font-size: 32px; }
+.summary-status-list { margin: 12px 0 0; }
+.summary-status-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--line);
+}
+.summary-status-list > div:last-child { padding-bottom: 0; border: 0; }
+.summary-status-list dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.summary-inventory { display: grid; gap: 16px; align-content: start; }
+.summary-inventory p { margin-block: 8px 12px; }
+@media (max-width: 760px) {
+  .workshop-summary { grid-template-columns: minmax(0, 1fr); }
+  .summary-roller { display: none; }
+}

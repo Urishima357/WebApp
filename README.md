@@ -1,54 +1,41 @@
 # Garasi Hobby
 
-Sistem informasi operasional bengkel dan showroom Garasi Hobby, direncanakan sebagai web responsif/PWA dengan satu backend dan database terpusat.
+Aplikasi operasional bengkel: satu antarmuka React, satu login Laravel, dan satu database aplikasi MySQL. Modul yang tersedia memakai data server, bukan data contoh di browser.
 
-## Status
+## Jalankan di Windows
 
-Frontend responsif **React + TypeScript + Vite** sudah tersedia di [`apps/web`](apps/web/README.md), dengan [revisi visual kedua 9 November 2026](docs/testing/UI-REVISION-02-2026-11-09.md) mengikuti komposisi layar Stitch: panel ringkasan, kartu servis mobile, aset raster tanpa SVG, motion native foto/halaman/dialog. Modul operasional dapat dicoba memakai akun dan data demo lokal. Pilot bengkel terintegrasi memakai Laravel dan MySQL lokal. Lihat [cara menjalankan pilot](apps/api/README.md).
-
-Stack: **React + TypeScript + Vite** untuk frontend; backend pilot **Laravel API** dan **MySQL Community dengan engine InnoDB**. Backend dirancang modular monolith. Bahasa antarmuka Bahasa Indonesia.
+Setelah [setup satu kali](apps/api/README.md#setup-satu-kali), jalankan dari root repo:
 
 ```powershell
-cd apps/web
-npm ci
-npm run dev
+python scripts/run_app.py
 ```
 
-Frontend menyediakan login role demo, dashboard, WO, showroom, stok, pelanggan, supplier, penerimaan, POS, pembayaran simulasi, nota A4, kontrol finansial, laporan, audit, dan pengaturan. `npm test` menjalankan pemeriksaan aturan demo; `npm run build` memeriksa TypeScript dan membuat build produksi. Lihat [cakupan dan hasil pemeriksaan](docs/testing/FRONTEND.md).
+Buka **[http://127.0.0.1:5180/](http://127.0.0.1:5180/)** dan masuk dengan akun aplikasi. Kalau belum punya akun lokal, buat dari terminal:
 
-**Gunakan data uji.** Demo menyimpan data di browser. Pilot bengkel menyimpan data di MySQL, memakai akun dan otorisasi server, serta mendukung pembayaran manual. QRIS/e-wallet, deployment, dan UAT stakeholder masih terbuka.
+```powershell
+python scripts/run_app.py account owner@garasi.test owner "Owner Garasi Hobby"
+```
 
-## Struktur folder
+Pilih kata sandi saat diminta (minimal 12 karakter). Tidak ada akun atau kata sandi bawaan. Jika memperbarui instalasi lama, jalankan `python scripts/database/pilot.py setup` sekali untuk menerapkan migrasi database terbaru, termasuk Akun Staf dan Showroom. `Ctrl+C` menghentikan frontend dan API; MySQL tetap aktif sampai dihentikan dengan `python scripts/database/manage.py stop`.
 
-| Folder | Kegunaan |
-|---|---|
-| `apps/api/app/Modules/` | Modul backend: Identity, Business, Customers, Vehicles, Inventory, Purchasing, Workshop, Showroom, Transactions, Payments, Media, Reporting, dan Audit. |
-| `apps/api/app/Support/` | Utilitas backend bersama yang tidak dimiliki satu modul bisnis. |
-| `apps/api/database/` | Migrasi pilot dan SQL ERD/LRS. |
-| `apps/api/routes/` | Definisi route backend. |
-| `apps/api/tests/` | Pengujian unit dan fitur/integrasi backend. |
-| `apps/web/public/` | Aset statis publik frontend; bukan tempat foto operasional privat. |
-| `apps/web/src/app/` | Inisialisasi aplikasi, provider, layout, dan routing frontend. |
-| `apps/web/src/features/` | Halaman dan logika frontend berdasarkan fitur. |
-| `apps/web/src/components/` | Komponen UI bersama. |
-| `apps/web/src/lib/` | HTTP client dan utilitas frontend bersama. |
-| `apps/web/src/styles/` | Style global dan token desain. |
-| `contracts/` | Kontrak API/OpenAPI dan definisi pertukaran data. |
-| `docs/architecture/` | Arsitektur, batas modul, dan aliran proses. |
-| `docs/database/` | Desain skema MySQL, data dictionary, constraint, dan index. |
-| `docs/decisions/` | Keputusan teknis, asumsi, dan keputusan yang masih terbuka. |
-| `docs/testing/` | Strategi pengujian, test case, dan pemetaan requirement/UAT. |
-| `infra/` | Konfigurasi infrastruktur saat deployment direncanakan. |
-| `scripts/` | Skrip setup dan pemeliharaan saat diperlukan. |
-| `designs/` | Referensi desain dan catatan konversi ERD yang sudah tersedia. |
+## Cakupan aplikasi
 
-Direktori modul yang belum terimplementasi berisi `.gitkeep`. Frontend menyediakan pilot bengkel serta modul demo lain dengan aset lokal dan pemeriksaan domain.
+- **Bengkel:** pelanggan dan motor, perintah kerja (WO), estimasi, foto kondisi, persetujuan, pemakaian stok, pelunasan tunai/transfer manual, cetak nota, dan serah terima.
+- **Persediaan:** saldo suku cadang, katalog barang/jasa, pemasok, serta penerimaan draft dan finalisasi. Menu mengikuti hak akses akun.
+- **Akun Staf:** Owner dapat membuat akun staf bengkel dan gudang, mengubah peran, menonaktifkan atau mengaktifkan akses, serta mereset kata sandi. Di HP, buka **Lainnya → Akun Staf**. Setup awal Owner tetap lewat terminal.
+- **Showroom:** katalog internal khusus Owner. Cari, filter, dan urutkan motor; buka detail harga dan kondisi, atau tambahkan unit dengan foto sendiri. Contoh lokal berlabel **Data contoh**, bukan stok yang dijual.
+- **Belum terintegrasi:** transaksi penjualan motor, kasir penjualan, QRIS/e-wallet, audit lengkap, dan laporan. Showroom belum mempunyai checkout atau katalog publik. Gunakan data uji sampai siap untuk penggunaan operasional.
 
-## Acuan proyek
+## Struktur repo
 
-- [PRD v1.2](<Product Requirements Document (PRD) v1.2.md>) menjadi baseline kebutuhan produk.
-- [Usulan keputusan rilis 19 November](docs/decisions/2026-11-19-skema-dan-ruang-lingkup-rilis.md) mencatat pilihan skema aplikasi dan cakupan tahap pertama yang menunggu persetujuan. [BPMN servis TO-BE](designs/bpmn/README.md) memetakan alur servis dan skenario review terhadap PRD.
-- [ERD dan LRS](<ERD Garasi Hobby Priok.drawio>) menjadi referensi model servis dan penjualan; [catatan konversi](designs/erd/CATATAN_KONVERSI.md) menjelaskan bagian yang perlu diselaraskan dengan PRD sebelum menjadi skema aplikasi.
-- [Desain Stitch](designs/stitch/README.md) dan [spesifikasi motion](designs/stitch/MOTION.md) menjadi acuan tampilan.
+| Folder | Isi |
+| --- | --- |
+| [apps/web/](apps/web/) | Antarmuka React, TypeScript, dan Vite. |
+| [apps/api/](apps/api/) | Laravel API dan migrasi database. |
+| [scripts/](scripts/) dan [infra/](infra/) | Launcher lokal, setup, pengujian integrasi, dan pemeliharaan MySQL. |
+| [docs/product/](docs/product/) | [PRD aktif](<docs/product/Product Requirements Document (PRD) v1.2.md>), use case, dan arsip versi lama. |
+| [docs/database/](docs/database/) | [ERD/LRS](<docs/database/ERD Garasi Hobby Priok.drawio>), skema acuan, dan catatan keamanan. |
+| [docs/reference/](docs/reference/) | Dokumen referensi: presentasi, timeline, dan contoh nota. |
+| [designs/](designs/) | BPMN, referensi desain dan pemetaan ERD. Arah visual ada di [DESIGN.md](DESIGN.md). |
 
-Target anggaran Rp0. Frontend tidak memasang layanan berbayar; dependency runtime hanya React dan React DOM. Hosting, storage produksi, dan payment gateway belum ditetapkan. Metode pembayaran selisih pada transaksi koreksi tetap menunggu keputusan owner; frontend hanya mendemonstrasikan alur tanpa memindahkan dana.
+**Alur lokal:** browser → Vite (5180) → Laravel (8000) → MySQL (3307). Database aplikasi tetap memakai nama internal `garasi_hobby_pilot` untuk menjaga kompatibilitas dengan data yang sudah ada. Dua skema ERD/LRS adalah acuan desain, bukan database yang dipakai untuk login dan operasional aplikasi ini.

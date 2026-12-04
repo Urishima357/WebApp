@@ -1,6 +1,6 @@
 # SQL sesuai ERD draw.io
 
-Sumber: `WebApp/ERD Garasi Hobby Priok.drawio`, halaman LRS Servis dan LRS Penjualan. Pemisahan menjadi dua database dipilih pengguna.
+Sumber: [ERD Garasi Hobby Priok.drawio](<../../../../docs/database/ERD Garasi Hobby Priok.drawio>), halaman LRS Servis dan LRS Penjualan. Pemisahan menjadi dua database dipilih pengguna.
 
 | Database | Tabel |
 |---|---|

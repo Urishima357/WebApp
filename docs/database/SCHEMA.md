@@ -1,6 +1,6 @@
 # Skema aktif sesuai ERD/LRS
 
-Sumber: [ERD Garasi Hobby Priok.drawio](<../../ERD Garasi Hobby Priok.drawio>), halaman LRS Servis dan LRS Penjualan. Pengguna memilih dua database terpisah. Tidak memperluasnya dengan tabel dari PRD.
+Sumber: [ERD Garasi Hobby Priok.drawio](<ERD Garasi Hobby Priok.drawio>), halaman LRS Servis dan LRS Penjualan. Pengguna memilih dua database terpisah. Tidak memperluasnya dengan tabel dari PRD.
 
 ## Servis ? 7 tabel
 

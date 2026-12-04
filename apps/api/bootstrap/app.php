@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Identity\CheckPilotSession;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +18,7 @@ foreach (['bootstrap/cache', 'storage/app/private', 'storage/framework/cache/dat
 return Application::configure(basePath: $base)
     ->withRouting(web: $base.'/routes/web.php', commands: $base.'/routes/console.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, CheckPilotSession::class);
         $middleware->redirectGuestsTo(fn () => '/pilot/api/session');
         $middleware->preventRequestForgery(originOnly: false);
     })

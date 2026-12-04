@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+from shutil import which
 import subprocess
 
 import manage as mysql
@@ -15,8 +16,25 @@ PHP_INI = mysql.ROOT / '.local/pilot-php.ini'
 
 
 def php_command():
+    configured = os.environ.get('GARASI_PHP')
+    if configured:
+        executable = Path(configured).expanduser().resolve()
+        if not executable.is_file():
+            raise RuntimeError('GARASI_PHP harus menunjuk ke executable PHP.')
+        return [str(executable)]
     if not PHP.exists():
-        return ['php']
+        executable = which('php')
+        if executable:
+            return [executable]
+        laragon = Path('C:/laragon/bin/php')
+        # Prefer the oldest compatible Laragon minor, matching the project minimum.
+        for php in sorted(laragon.glob('php-*/php.exe')):
+            major, _, minor = php.parent.name.removeprefix('php-').split('-')[0].partition('.')
+            minor = minor.split('.')[0]
+            if major.isdecimal() and minor.isdecimal() and (int(major), int(minor)) >= (8, 3):
+                return [str(php)]
+        raise RuntimeError('PHP 8.3+ tidak ditemukan. Tambahkan ke PATH atau set GARASI_PHP.')
+    PHP_INI.parent.mkdir(exist_ok=True)
     extensions = PHP.parent / 'ext'
     config = [
         f'extension_dir="{extensions.as_posix()}"',
@@ -33,6 +51,13 @@ def setup(test=False):
     stem = 'gh_pilot_test' if test else 'gh_pilot'
     credentials_path = mysql.PRIVATE / f'{stem}-credentials.json'
     mysql.start()
+
+    # PDO verifies the hostname as well as the CA. The default MySQL certificate
+    # has no loopback SAN; use the same local certificate as the database viewer.
+    from phpmyadmin import PRIVATE as tls_dir, certificate
+    tls_dir.mkdir(parents=True, exist_ok=True)
+    mysql.restrict(tls_dir, True)
+    certificate()
 
     if credentials_path.exists():
         credentials = json.loads(credentials_path.read_text(encoding='utf-8'))

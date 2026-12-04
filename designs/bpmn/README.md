@@ -1,6 +1,6 @@
 # BPMN servis Garasi Hobby TO-BE
 
-[Diagram usulan 19 November 2026](servis-to-be.bpmn) menyelaraskan alur servis dengan [PRD v1.2](<../../Product Requirements Document (PRD) v1.2.md>). Diagram awal dan [audit BPMN](../../../Audit_BPMN_Garasi_Hobby_Priok.md) menjadi referensi desain. Status penerapan mengikuti [keputusan skema dan ruang lingkup rilis](../../docs/decisions/2026-11-19-skema-dan-ruang-lingkup-rilis.md).
+[Diagram usulan 19 November 2026](servis-to-be.bpmn) menyelaraskan alur servis dengan [PRD v1.2](<../../docs/product/Product Requirements Document (PRD) v1.2.md>). Diagram awal dan audit BPMN menjadi referensi desain di luar repo. Status penerapan mengikuti [keputusan skema dan ruang lingkup rilis](../../docs/decisions/2026-11-19-skema-dan-ruang-lingkup-rilis.md).
 
 Diagram dapat dibuka di pemodel BPMN 2.0. Pool bengkel memuat lane staf/kasir, mekanik, dan sistem agar urutan antara tugas manusia dan aplikasi tersambung. Staf menyampaikan estimasi, mencatat keputusan pelanggan, dan mencatat serah terima motor. Konfirmasi provider pembayaran digambarkan pada langkah verifikasi sistem. Diagram bersifat deskriptif untuk review proses dan penyusunan UAT.
 

@@ -38,4 +38,4 @@ Aya meninjau cakupan, estimasi, dan dampak jadwal, lalu mengajukan pilihan **A**
 | Aya | Menunggu review | |
 | Pak Arif | Menunggu persetujuan | |
 
-[PRD v1.2](<../../Product Requirements Document (PRD) v1.2.md>) · [BPMN servis TO-BE dan skenario review](../../designs/bpmn/README.md) · [Gantt chart](../../Template_Timeline_Proyek_PIC_Aya_Ilyas_Syamil.xlsx)
+[PRD v1.2](<../product/Product Requirements Document (PRD) v1.2.md>) · [BPMN servis TO-BE dan skenario review](../../designs/bpmn/README.md) · [Gantt chart](../reference/Template_Timeline_Proyek_PIC_Aya_Ilyas_Syamil.xlsx)
