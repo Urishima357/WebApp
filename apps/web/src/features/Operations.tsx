@@ -63,8 +63,9 @@ function text(form: FormData, field: string) {
   return String(form.get(field) ?? "").trim();
 }
 
-function Form({ title, label, disabled, children, submit }: {
+function Form({ title, label, disabled, children, submit, danger = false }: {
   title?: string; label: string; disabled: boolean; children: ReactNode; submit: (data: FormData, form: HTMLFormElement) => void;
+  danger?: boolean;
 }) {
   return (
     <form className="panel ops-form" onSubmit={(event) => {
@@ -74,7 +75,7 @@ function Form({ title, label, disabled, children, submit }: {
       {title && <h2>{title}</h2>}
       <fieldset disabled={disabled}>
         {children}
-        <Button type="submit">{label}</Button>
+        <Button type="submit" variant={danger ? "danger" : "primary"}>{label}</Button>
       </fieldset>
     </form>
   );
@@ -131,7 +132,7 @@ export function Operations({ session, account, section, onExpired }: {
   const [ready, setReady] = useState(false);
   const [works, setWorks] = useState<Work[]>([]);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
-  const [summary, setSummary] = useState<Summary>();
+  const [summary, setSummary] = useState<{ data: Summary; fetchedAt: number }>();
   const [draftForm, resetDraftForm] = useState(0);
   const [detail, setDetail] = useState<WorkDetail>();
   const [busy, setBusy] = useState(false);
@@ -161,7 +162,7 @@ export function Operations({ session, account, section, onExpired }: {
     if (section === "ringkasan") {
       const data = await get<Summary>("summary");
       if (!signal?.aborted) {
-        setSummary(data);
+        setSummary({ data, fetchedAt: Date.now() });
         setReady(true);
       }
       return;
@@ -199,15 +200,19 @@ export function Operations({ session, account, section, onExpired }: {
     await reload();
   });
 
+  if (section === "ringkasan") {
+    return <WorkshopSummary data={summary?.data} fetchedAt={summary?.fetchedAt} busy={busy || (!ready && !error)} error={error}
+      reload={() => action(() => reload())} />;
+  }
+
   return (
     <Page title={detail?.number ?? sections[section].label} icon={sections[section].icon}
       subtitle={detail ? `${detail.model} · ${detail.customer}` : sections[section].hint}
       action={(ready || error) && <Button icon="refresh" variant="secondary" disabled={busy} onClick={() => action(() => reload())}>Muat ulang</Button>}>
       <ErrorMessage error={error} />
       {note && <p className="notice success" role="status">{note}</p>}
-      {(!ready || section === "ringkasan" && busy) && !error && <p role="status">Memuat data…</p>}
+      {!ready && !error && <p role="status">Memuat data…</p>}
       {ready && <>
-        {section === "ringkasan" && summary && <WorkshopSummary data={summary} />}
         {section === "pelanggan" && <div className="ops-grid">
           <Panel title="Pelanggan dan motor">
             {!catalog.customers.length ? <Empty title="Belum ada pelanggan" description="Tambahkan pelanggan sebelum mendaftarkan motor untuk servis." /> :
@@ -460,7 +465,7 @@ function WorkPanel({ detail, catalog, busy, canReverse, run, upload, close }: Wo
             <label><input type="checkbox" required /> Pekerjaan dan jumlah aktual sesuai estimasi terakhir yang disetujui.</label>
           </Form>}
         </section>}
-        <Form title="Pembatalan WO" label="Batalkan WO" disabled={busy}
+        <Form title="Pembatalan WO" label="Batalkan WO" disabled={busy} danger
           submit={(d) => run("cancel", { reason: text(d, "reason"), returned: d.has("returned") })}>
           <Field name="reason" label="Alasan pembatalan" maxLength={1200} required />
           {canReverse && <label><input type="checkbox" name="returned" /> Semua barang yang sudah keluar telah dikembalikan.</label>}

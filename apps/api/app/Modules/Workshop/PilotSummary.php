@@ -22,6 +22,30 @@ class PilotSummary
             'part_types' => (int) $parts->total,
             'out_of_stock' => (int) $parts->out_of_stock,
             'receipt_drafts' => DB::table('receipts')->whereNull('finalized_at')->count(),
+            'sales_days' => $this->salesDays(),
         ];
+    }
+
+    private function salesDays(): array
+    {
+        // Invoices are written with now() in the application's timezone (WIB by default).
+        $today = now()->startOfDay();
+        $start = $today->copy()->subDays(89);
+        $daily = DB::table('invoices')
+            ->where('paid_at', '>=', $start)->where('paid_at', '<', $today->copy()->addDay())
+            ->selectRaw('DATE(paid_at) as day, SUM(total) as amount, COUNT(*) as invoices')
+            ->groupByRaw('DATE(paid_at)')->get()->keyBy('day');
+
+        $days = [];
+        for ($day = $start; $day <= $today; $day->addDay()) {
+            $date = $day->toDateString();
+            $days[] = [
+                'date' => $date,
+                'amount' => (int) ($daily[$date]->amount ?? 0),
+                'invoices' => (int) ($daily[$date]->invoices ?? 0),
+            ];
+        }
+
+        return $days;
     }
 }

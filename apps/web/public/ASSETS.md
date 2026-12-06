@@ -26,6 +26,10 @@ Pada revisi visual kedua, halaman masuk memakai `images/workshop.jpg` setelah Su
 - `images/login-sky.png` (1536×1152): aset revisi sebelumnya, tidak lagi dimuat oleh halaman masuk. Langit dan lengkung dari gambar pengguna dipisahkan dari logo dan kartu aslinya.
 - `icons/login-*.png` (64×64): piktogram raster untuk pintu masuk, email, kata sandi, dan visibilitas kata sandi.
 
+## Aset Ringkasan Owner
+
+- `images/workshop-motor-3d.webp` (960×660): render motor custom dengan tangki tembaga, dibuat lokal dari geometri 3D menggunakan Three.js 0.160.1. Aset bersifat dekoratif, bukan foto atau model inventaris. WebP transparan dari versi sebelumnya tetap disimpan sebagai referensi; Ringkasan brown–gold tidak memuatnya atau memakai pustaka 3D di runtime.
+
 ## Foto referensi Showroom
 
 Ketiga foto di `images/showroom/` hanya untuk unit berlabel **Data contoh**. Foto tidak menunjukkan unit yang dimiliki atau dijual oleh showroom. Berkas memakai thumbnail Wikimedia Commons selebar 960 px, tanpa penyuntingan lain.

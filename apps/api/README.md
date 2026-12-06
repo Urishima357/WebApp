@@ -58,7 +58,7 @@ Prefiks internal `/pilot/api/` dipertahankan untuk kompatibilitas. Ini bukan ala
 | Area | Operasi |
 | --- | --- |
 | Sesi | GET/POST/DELETE session |
-| Ringkasan Owner | GET summary |
+| Ringkasan Owner | GET summary · agregat WO, stok, draf, dan nilai nota servis lunas untuk 90 tanggal terakhir |
 | Showroom (Owner) | GET/POST showroom · GET/POST showroom/{id} · GET showroom/{id}/photo. Kirim multipart untuk foto. Tidak membuat transaksi penjualan. |
 | Akun Staf (Owner) | GET/POST staff-accounts · PATCH staff-accounts/{id} untuk peran, status aktif, atau reset kata sandi |
 | Master | GET catalog · POST customers, vehicles, suppliers, items |

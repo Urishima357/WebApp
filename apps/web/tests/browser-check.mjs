@@ -121,10 +121,69 @@ try {
     await click('.login-form input[name="password"]');
     await cdp("Input.insertText", { text: password });
     await click('.login-form button[type="submit"]');
-    await waitFor(".operations-shell .page-body");
+    await waitFor(".operations-shell :is(.page-body, .workshop-summary)");
     if (await js("!!document.querySelector('.operations-sidebar a[href=\"#/ringkasan\"]')")) {
       await waitFor('.workshop-summary');
       assert.equal(await js("document.querySelector('h1').textContent"), "Ringkasan");
+      await waitFor('.board-active-number');
+      assert.equal(await js("document.querySelector('.board-active h2').textContent.trim()"), 'WO aktif');
+      assert.equal(await js("!!document.querySelector('.board-sales, .board-motor')"), false);
+      assert(Number.isFinite(await js("Date.parse(document.querySelector('.board-freshness time').dateTime)")));
+      if (await js("!!document.querySelector('.board-status dl')")) {
+        const [active, values, shares] = await js(`(() => {
+          const rows = [...document.querySelectorAll('.board-status dl > div')];
+          const number = node => Number(node.textContent.replace(/\\D/g, ''));
+          return [number(document.querySelector('.board-active-number')), rows.map(row => number(row.querySelector('dd'))),
+            rows.map(row => Number(row.style.getPropertyValue('--stage-share')))];
+        })()`);
+        assert.equal(values.reduce((sum, count) => sum + count, 0), active);
+        assert.deepEqual(shares, values.map((count) => active ? count / active : 0));
+      }
+      for (const width of [1440, 1024, 768, 375, 320]) {
+        await viewport(width);
+        assert.equal(await js(`(() => {
+          const cards = [...document.querySelectorAll('.board-queue-card')];
+          const rows = [...document.querySelectorAll('.board-status dl > div')];
+          return (!cards.length && Number(document.querySelector('.board-active-number').textContent) === 0) ||
+            (cards.length === 2 && cards.every(card => {
+              const label = card.querySelector('dt');
+              const value = card.querySelector('strong');
+              const row = rows.find(row => row.querySelector('dt').textContent.toLowerCase() === label.textContent.toLowerCase());
+              return row?.querySelector('dd').textContent === value.textContent &&
+                card.scrollWidth <= card.clientWidth && label.scrollWidth <= label.clientWidth;
+            }));
+        })()`), true, `Follow-up cards must fit and match the service counts at ${width}px`);
+      }
+      await viewport(1440);
+      assert(await js(`(() => {
+        const [active, stock, receipts, status, queue, header, rail] =
+          ['.board-active', '.board-stock', '.board-receipts', '.board-status', '.board-queue', '.board-header', '.operations-sidebar']
+          .map(selector => document.querySelector(selector).getBoundingClientRect());
+        return active.top === stock.top && stock.top === receipts.top &&
+          active.right < stock.left && stock.right < receipts.left &&
+          active.bottom < status.top && status.top === queue.top && status.right < queue.left &&
+          Math.abs(header.top - rail.top) < 1;
+      })()`), "Desktop: compact header, three KPI cards, then two ledger panels");
+      const rail = ".owner-board .operations-sidebar";
+      const collapsed = await js(`document.querySelector('${rail}').offsetWidth`);
+      const cardLeft = await js("document.querySelector('.board-active').getBoundingClientRect().left");
+      const railPoint = await js(`(() => { const r = document.querySelector('${rail}').getBoundingClientRect(); return { x: r.left + 12, y: r.top + 20 }; })()`);
+      await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...railPoint });
+      assert(await js(`document.querySelector('${rail}').offsetWidth > ${collapsed} && document.querySelector('.board-active').getBoundingClientRect().left === ${cardLeft}`));
+      await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      assert.equal(await js(`document.querySelector('${rail}').offsetWidth`), collapsed);
+      await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 20 });
+      await js("document.querySelector('.skip-link').focus()");
+      await key("Tab");
+      assert(await js(`document.activeElement.matches('${rail} nav a:focus-visible') && document.querySelector('${rail}').offsetWidth > ${collapsed}`));
+      await key("Tab", true);
+      assert.equal(await js(`document.querySelector('${rail}').offsetWidth`), collapsed);
+      await viewport(375);
+      assert(await js(`(() => {
+        const panels = ['.board-active', '.board-queue', '.board-status', '.board-stock', '.board-receipts']
+          .map(selector => document.querySelector(selector).getBoundingClientRect());
+        return panels.every((panel, i) => i === 0 || panels[i - 1].bottom <= panel.top);
+      })()`), "Mobile keeps service details together before stock and receipts");
       for (const width of [1440, 375]) {
         await viewport(width);
         await click('.workshop-summary a[href="#/bengkel"]');
@@ -137,16 +196,18 @@ try {
       await waitFor('.page-body .ops-grid');
       await click('.operations-sidebar a[href="#/ringkasan"]');
       await waitFor('.workshop-summary');
+      await waitFor('.board-header button:not(:disabled)');
       const summaryRequests = "performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('/pilot/api/summary')).length";
       const beforeReload = await js(summaryRequests);
-      await click('.page-actions button');
+      const previousUpdatedAt = await js("Date.parse(document.querySelector('.board-freshness time').dateTime)");
+      await click('.board-header button');
       for (let attempt = 0; attempt < 100; attempt++) {
-        if (await js(`${summaryRequests} > ${beforeReload} && !document.querySelector('.page-actions button')?.disabled`)) break;
+        if (await js(`${summaryRequests} > ${beforeReload} && !document.querySelector('.board-header button')?.disabled && Date.parse(document.querySelector('.board-freshness time').dateTime) > ${previousUpdatedAt}`)) break;
         if (attempt === 99) assert.fail("Ringkasan reload did not complete");
         await delay(50);
       }
       await click('.workshop-summary a[href="#/stok"]');
-      console.log("PASS Owner starts on Ringkasan; mobile/desktop dashboard links open Bengkel, Barang Masuk, and Stok.");
+      console.log("PASS Ringkasan: compact header, KPI and ledger layout at 320–1440, expandable rail, reload, and links to Bengkel, Barang Masuk, and Stok.");
     } else {
       await click('.operations-sidebar a[href="#/stok"]');
     }
@@ -155,9 +216,20 @@ try {
       if (attempt === 99) assert.fail("The Stok view did not load");
       await delay(50);
     }
+    await viewport(1440);
+    const sharedRail = ".operations-shell.brown-gold .operations-sidebar";
+    const stockPanel = ".operations-shell.brown-gold .page-body > .panel";
+    assert(await js(`getComputedStyle(document.querySelector('${stockPanel}')).colorScheme === 'dark'`));
+    const stockLeft = await js(`document.querySelector('${stockPanel}').getBoundingClientRect().left`);
+    const point = await js(`(() => { const r = document.querySelector('${sharedRail}').getBoundingClientRect(); return {x:r.left+12,y:r.top+20}; })()`);
+    await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
+    assert(await js(`document.querySelector('${sharedRail}').offsetWidth > 72 && document.querySelector('${stockPanel}').getBoundingClientRect().left === ${stockLeft}`));
+    await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 600, y: 20 });
     await viewport(375);
     await click('.operations-bottom-nav a[href="#/lainnya"]');
-    await waitFor(".more-menu");
+    await waitFor(".operations-shell.brown-gold .more-menu");
+    assert(await js("getComputedStyle(document.querySelector('.ops-more-menu section')).colorScheme === 'dark'"));
+    console.log("PASS Stok and Lainnya use the authenticated theme; desktop rail opens without shifting the stock panel.");
     await click(".more-menu .button");
     await waitFor('input[autocomplete="current-password"]');
     console.log("PASS Laravel login, stock data, mobile menu, and logout.");

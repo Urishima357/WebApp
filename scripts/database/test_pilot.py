@@ -2,6 +2,7 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from datetime import date
 from http.cookiejar import CookieJar
 import base64
 import json
@@ -281,9 +282,11 @@ def run_test():
         staff.request(work+'/handover', {}, status=409)
         payment = {'version': version, 'method': 'transfer', 'received': 41000, 'reference': f'UJI-{tag}'}
         staff.request(work+'/pay', dict(payment, received=40999), status=422)
+        payment = {'version': version, 'method': 'tunai', 'received': 50000}
         note = staff.request(work+'/pay', payment)['number']
         assert staff.request(work+'/pay', payment)['number'] == note
-        assert owner.request(work)['invoice']['number'] == note
+        invoice = owner.request(work)['invoice']
+        assert invoice['number'] == note and invoice['total'] == 41000 and invoice['received'] == 50000
         assert staff.request(work+'/handover', {})['status'] == 'Selesai'
         assert owner.request(work)['status'] == 'Selesai' and load_item(owner)['balance'] == 4
         summary = owner.request('summary')
@@ -291,6 +294,16 @@ def run_test():
         assert summary['out_of_stock'] == initial_summary['out_of_stock']
         assert summary['receipt_drafts'] == initial_summary['receipt_drafts']
         assert summary['work_by_status']['Selesai'] == initial_summary['work_by_status'].get('Selesai', 0) + 1
+        sales = summary['sales_days']
+        dates = [date.fromisoformat(day['date']) for day in sales]
+        assert len(dates) == 90 and all((b - a).days == 1 for a, b in zip(dates, dates[1:]))
+        paid_date = invoice['paid_at'][:10]
+        before = {day['date']: (day['amount'], day['invoices']) for day in initial_summary['sales_days']}
+        for day in sales:
+            amount, invoices = before.get(day['date'], (0, 0))
+            paid = day['date'] == paid_date
+            assert (day['amount'], day['invoices']) == (amount + (41000 if paid else 0), invoices + int(paid))
+        assert paid_date in {day['date'] for day in sales}
 
         first_work, first_version = make_work(owner)
         second_work, second_version = make_work(staff)

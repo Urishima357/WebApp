@@ -6,6 +6,7 @@ import type { Section, Session } from "../features/Operations.tsx";
 import { StaffAccounts } from "../features/StaffAccounts.tsx";
 import { ShowroomCatalog } from "../features/ShowroomCatalog.tsx";
 import "../styles/operations.css";
+import "../styles/workspace-theme.css";
 
 const roleLabels: Record<string, string> = { owner: "Owner", bengkel: "Staf bengkel", gudang: "Staf gudang" };
 const sectionKeys = Object.keys(sections) as Section[];
@@ -37,6 +38,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const [railDismissed, setRailDismissed] = useState(false);
+  const rail = useRef<HTMLElement>(null);
   const working = useRef(false);
 
   useEffect(() => {
@@ -77,6 +80,24 @@ export default function App() {
   const routeSection = showroomId ? "showroom" : route;
   const section = allowed.find((key) => key === routeSection) ?? allowed[0];
   const more = route === "lainnya";
+  const summaryBoard = !more && section === "ringkasan";
+  const signedIn = Boolean(account);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setRailDismissed(false);
+      return;
+    }
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector("dialog[open]") &&
+          rail.current?.matches(":hover, :has(:focus-visible)")) {
+        setRailDismissed(true);
+      }
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [signedIn]);
+
   // Unavailable routes have no separate UI; keep valid deep links through login.
   useEffect(() => {
     if (!location.hash) return;
@@ -99,7 +120,7 @@ export default function App() {
 
   const navLink = (key: Section, showChevron = false) => (
     <a key={key} href={href("/" + key)} className={!more && section === key ? "selected" : ""}
-      aria-current={!more && section === key ? "page" : undefined}>
+      aria-current={!more && section === key ? "page" : undefined} title={sections[key].label}>
       <Icon name={sections[key].icon} size={21} /><span>{sections[key].label}</span>
       {showChevron && <span className="ops-more-chevron"><Icon name="chevron" size={16} /></span>}
     </a>
@@ -110,12 +131,13 @@ export default function App() {
   const groups = navigationGroups.map(({ label, keys }) => ({ label, keys: keys.filter((key) => allowed.includes(key)) }))
     .filter(({ keys }) => keys.length);
 
-  return <div className="app-shell atelier operations-shell">
+  return <div className={`app-shell atelier operations-shell brown-gold${summaryBoard ? " owner-board" : ""}`}>
     <a className="skip-link" href="#main-content" onClick={(event) => {
       event.preventDefault();
       document.getElementById("main-content")?.focus();
     }}>Lewati ke konten</a>
-    <aside className="sidebar operations-sidebar">
+    <aside className="sidebar operations-sidebar" ref={rail} data-dismissed={railDismissed || undefined}
+      onPointerEnter={() => setRailDismissed(false)} onFocus={() => setRailDismissed(false)}>
       <Brand />
       <nav aria-label="Navigasi utama" className="ops-nav-groups">
         {groups.map(({ label, keys }) => <div className="ops-nav-group" key={label}>
@@ -127,7 +149,7 @@ export default function App() {
           <div><strong>{account.name}</strong><small>{role}</small></div>
         </div>
         <Button type="button" icon="logout" className="full" variant="ghost" disabled={busy} onClick={signOut}>
-          {busy ? "Keluar…" : "Keluar"}
+          <span className="board-logout-label">{busy ? "Keluar…" : "Keluar"}</span>
         </Button>
       </div>
     </aside>
