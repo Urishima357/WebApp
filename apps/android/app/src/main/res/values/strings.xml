@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GABY</string>
+
+    <string name="config_title">URL belum dikonfigurasi</string>
+    <string name="config_detail">Build APK ini tanpa alamat aplikasi. Build ulang dengan properti -PgabyAppUrl=https://domain-anda.</string>
+    <string name="config_invalid_title">URL tidak valid</string>
+    <string name="config_invalid_detail">Alamat aplikasi harus memakai HTTPS. Build ulang dengan properti -PgabyAppUrl=https://domain-anda.</string>
+
+    <string name="error_title">Tidak dapat terhubung</string>
+    <string name="error_detail">Periksa koneksi internet, lalu coba lagi.</string>
+    <string name="error_ssl">Koneksi tidak aman. Sertifikat server tidak valid.</string>
+    <string name="no_handler">Tidak ada aplikasi untuk membuka tautan ini.</string>
+    <string name="choose_file">Pilih foto</string>
+    <string name="print_job_name">Nota Garasi Hobby</string>
+    <string name="retry">Coba lagi</string>
+</resources>
