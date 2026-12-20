@@ -1,15 +1,70 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
   FormEvent,
   InputHTMLAttributes,
   ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
 } from "react";
 
+const DraftScope = createContext<symbol | undefined>(undefined);
+const drafts = new Map<symbol, symbol | undefined>();
+
+function forgetDraftScope(scope: symbol | undefined) {
+  if (scope === undefined) return;
+  for (const [guard, owner] of drafts) if (owner === scope) drafts.delete(guard);
+  if (!drafts.size) window.removeEventListener("beforeunload", onBeforeUnload);
+}
+const discardMessage = "Perubahan belum disimpan. Tetap keluar tanpa menyimpan?";
+let approvedHash: string | undefined;
+
+function onBeforeUnload(event: BeforeUnloadEvent) {
+  event.preventDefault();
+  event.returnValue = "";
+}
+
+// A shared registry gives one prompt even if an editor and its enclosing form are both dirty.
+export function useDraftGuard(dirty: boolean): void {
+  useDirtyDraft(dirty, useContext(DraftScope));
+}
+
+function useDirtyDraft(dirty: boolean, scope: symbol | undefined): void {
+  useLayoutEffect(() => {
+    if (!dirty) return;
+    const guard = Symbol();
+    if (!drafts.size) window.addEventListener("beforeunload", onBeforeUnload);
+    drafts.set(guard, scope);
+    return () => {
+      drafts.delete(guard);
+      if (!drafts.size) window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [dirty, scope]);
+}
+
+export function confirmDraftExit(): boolean {
+  return !drafts.size || window.confirm(discardMessage);
+}
+
+export function approveHashChange(hash: string): boolean {
+  if (!confirmDraftExit()) return false;
+  approvedHash = hash;
+  return true;
+}
+
+export function acceptHashChange(hash: string): boolean {
+  const approved = approvedHash === hash;
+  approvedHash = undefined;
+  return approved || confirmDraftExit();
+}
+
 export const href = (path: string) => `#${path}`;
-export function go(path: string) {
-  location.hash = path;
+export function go(path: string, { discardDraft = false } = {}) {
+  const hash = href(path);
+  if (hash === location.hash) return;
+  approvedHash = discardDraft ? hash : undefined;
+  location.hash = hash;
 }
 export function Icon({ name, size = 20 }: { name: string; size?: number | string }) {
   const aliases: Record<string, string> = { back: "arrow", down: "chevron", close: "plus", list: "menu" };
@@ -31,13 +86,14 @@ export function Button({
   variant = "primary",
   icon,
   className = "",
+  type = "button",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   icon?: string;
 }) {
   return (
-    <button {...props} className={`button ${variant} ${className}`}>
+    <button type={type} {...props} className={`button ${variant} ${className}`}>
       {icon && <Icon name={icon} size={18} />} {children}
     </button>
   );
@@ -62,85 +118,59 @@ export function LinkButton({
     </a>
   );
 }
-export function Field({
-  label,
-  hint,
-  ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
-  const id = useId();
-  return (
-    <label className="field" htmlFor={id}>
-      <span>
-        {label}
-        {props.required && <span className="required"> *</span>}
-      </span>
-      <input id={id} {...props} />
-      {hint && <small>{hint}</small>}
-    </label>
-  );
+type FieldFeedback = { label: string; hint?: string; error?: string };
+export type ValidationErrors = Record<string, string | string[] | undefined>;
+const FormErrors = createContext<ValidationErrors>({});
+
+function messageFor(errors: ValidationErrors, name?: string) {
+  const value = name ? errors[name] : undefined;
+  return Array.isArray(value) ? value.join(" ") : value;
 }
-export function Select({
-  label,
-  children,
-  value,
-  onChange,
-  required = false,
-  disabled = false,
-}: {
-  label: string;
-  children: ReactNode;
-  value: string;
-  onChange: (v: string) => void;
-  required?: boolean;
-  disabled?: boolean;
-}) {
-  const id = useId();
-  return (
-    <label className="field" htmlFor={id}>
-      <span>
-        {label}
-        {required && <span className="required"> *</span>}
-      </span>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-        disabled={disabled}
-      >
-        {children}
-      </select>
-    </label>
-  );
+
+function useFeedback({ id, name, hint, error }: Omit<FieldFeedback, "label"> & { id?: string; name?: string }, describedBy?: string) {
+  const generatedId = useId();
+  const errors = useContext(FormErrors);
+  const fieldId = id ?? generatedId;
+  const fieldError = error ?? messageFor(errors, name);
+  return {
+    id: fieldId,
+    error: fieldError,
+    describedBy: [describedBy, hint && `${fieldId}-hint`, fieldError && `${fieldId}-error`].filter(Boolean).join(" ") || undefined,
+  };
 }
-export function TextArea({
-  label,
-  value,
-  onChange,
-  required = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (s: string) => void;
-  required?: boolean;
-}) {
-  const id = useId();
-  return (
-    <label className="field" htmlFor={id}>
-      <span>
-        {label}
-        {required && <span className="required"> *</span>}
-      </span>
-      <textarea
-        id={id}
-        value={value}
-        maxLength={2000}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-        rows={3}
-      />
-    </label>
-  );
+
+function FieldFrame({ label, id, required, hint, error, children }: FieldFeedback & { id: string; required?: boolean; children: ReactNode }) {
+  return <div className="field">
+    <label htmlFor={id}>{label}{required && <span className="required" aria-hidden="true"> *</span>}</label>
+    {children}
+    {hint && <small id={`${id}-hint`}>{hint}</small>}
+    {error && <small className="field-error" id={`${id}-error`}>{error}</small>}
+  </div>;
+}
+
+export function Field({ label, hint, error, ...props }: InputHTMLAttributes<HTMLInputElement> & FieldFeedback) {
+  const feedback = useFeedback({ id: props.id, name: props.name, hint, error }, props["aria-describedby"]);
+  return <FieldFrame label={label} id={feedback.id} required={props.required} hint={hint} error={feedback.error}>
+    <input {...props} id={feedback.id} aria-invalid={feedback.error ? true : props["aria-invalid"]} aria-describedby={feedback.describedBy} />
+  </FieldFrame>;
+}
+
+export function Select({ label, hint, error, children, onChange, ...props }:
+  Omit<SelectHTMLAttributes<HTMLSelectElement>, "onChange"> & FieldFeedback & { onChange?: (value: string) => void }) {
+  const feedback = useFeedback({ id: props.id, name: props.name, hint, error }, props["aria-describedby"]);
+  return <FieldFrame label={label} id={feedback.id} required={props.required} hint={hint} error={feedback.error}>
+    <select {...props} id={feedback.id} aria-invalid={feedback.error ? true : props["aria-invalid"]} aria-describedby={feedback.describedBy}
+      onChange={onChange ? (event) => onChange(event.target.value) : undefined}>{children}</select>
+  </FieldFrame>;
+}
+
+export function TextArea({ label, hint, error, onChange, ...props }:
+  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> & FieldFeedback & { onChange?: (value: string) => void }) {
+  const feedback = useFeedback({ id: props.id, name: props.name, hint, error }, props["aria-describedby"]);
+  return <FieldFrame label={label} id={feedback.id} required={props.required} hint={hint} error={feedback.error}>
+    <textarea maxLength={2000} rows={3} {...props} id={feedback.id} aria-invalid={feedback.error ? true : props["aria-invalid"]}
+      aria-describedby={feedback.describedBy} onChange={onChange ? (event) => onChange(event.target.value) : undefined} />
+  </FieldFrame>;
 }
 export function Page({
   title,
@@ -326,26 +356,31 @@ export function Search({
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <label className="search">
-      <span className="search-label">Cari</span>
+    <div className="search">
+      <label className="search-label" htmlFor={id}>Cari</label>
       <Icon name="search" size={19} />
       <input
-        aria-label={placeholder}
+        id={id}
+        ref={input}
+        aria-label={placeholder.startsWith("Cari") ? placeholder : `Cari: ${placeholder}`}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
       {value && (
         <button
+          type="button"
           className="icon-button"
           aria-label="Hapus pencarian"
-          onClick={() => onChange("")}
+          onClick={() => { onChange(""); input.current?.focus(); }}
         >
           <Icon name="close" size={16} />
         </button>
       )}
-    </label>
+    </div>
   );
 }
 export function Empty({
@@ -432,56 +467,101 @@ export function Modal({
   children,
   wide = false,
   beforeClose,
+  closeDisabled = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode | ((close: (force?: boolean) => void) => ReactNode);
   wide?: boolean;
   beforeClose?: () => boolean;
+  closeDisabled?: boolean;
 }) {
+  const [scope] = useState(() => Symbol());
+  return <DraftScope.Provider value={scope}>
+    <Dialog title={title} onClose={onClose} wide={wide} beforeClose={beforeClose} closeDisabled={closeDisabled}>{children}</Dialog>
+  </DraftScope.Provider>;
+}
+
+function Dialog({ title, onClose, children, wide, beforeClose, closeDisabled }: Parameters<typeof Modal>[0]) {
   const ref = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
+  const pointerStartedOnBackdrop = useRef(false);
+  const scope = useContext(DraftScope);
   const id = useId();
-  useEffect(() => {
+  const updateBody = () => document.body.classList.toggle("modal-open", !!document.querySelector("dialog.modal[open]"));
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
     closing.current = false;
-    const previous = document.activeElement as HTMLElement | null;
-    ref.current?.showModal();
-    document.body.classList.add("modal-open");
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    updateBody();
     return () => {
-      ref.current?.close();
-      document.body.classList.remove("modal-open");
-      previous?.focus();
+      const focused = document.activeElement;
+      const restore = focused === document.body || dialog.contains(focused);
+      dialog.close();
+      updateBody();
+      if (!restore) return;
+      if (opener?.isConnected && !opener.matches(":disabled") && opener.getClientRects().length) {
+        opener.focus({ preventScroll: true });
+      } else {
+        const fallback = document.querySelector<HTMLElement>("dialog[open] button:not(:disabled)") ??
+          document.querySelector<HTMLElement>("main h1[tabindex='-1']") ?? document.querySelector<HTMLElement>("main[tabindex='-1']");
+        fallback?.focus({ preventScroll: true });
+      }
     };
   }, []);
+
   function close(force = false) {
-    if (closing.current || (!force && beforeClose && !beforeClose())) return;
-    closing.current = true;
     const dialog = ref.current;
-    dialog?.close();
-    const animations = dialog?.getAnimations({ subtree: true }) || [];
-    if (!animations.length) onClose();
-    else void Promise.allSettled(animations.map((a) => a.finished)).then(onClose);
+    if (!dialog?.open || closing.current) return;
+    if (!force && (closeDisabled || (beforeClose ? !beforeClose() :
+      [...drafts.values()].includes(scope) && !window.confirm(discardMessage)))) return;
+    closing.current = true;
+    forgetDraftScope(scope);
+    dialog.close();
+    updateBody();
+    const animations = dialog.getAnimations().filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+    // A completed exit must not call an editor's callback after navigation unmounted it.
+    let completed = false;
+    const finish = () => {
+      if (completed) return;
+      completed = true;
+      if (ref.current === dialog) onClose();
+    };
+    if (!animations.length) finish();
+    else {
+      const timer = window.setTimeout(finish, 400);
+      void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+        window.clearTimeout(timer);
+        finish();
+      });
+    }
   }
+
   return (
     <dialog
       ref={ref}
       aria-labelledby={id}
       className={`modal ${wide ? "wide" : ""}`}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
+      onCancel={(event) => { event.preventDefault(); close(); }}
+      onPointerDown={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        pointerStartedOnBackdrop.current = event.target === ref.current &&
+          (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
       }}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
+      onClick={(event) => {
+        const startedOutside = pointerStartedOnBackdrop.current;
+        pointerStartedOnBackdrop.current = false;
+        if (!startedOutside || event.target !== ref.current || event.detail === 0) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       }}
     >
       <div className="modal-header">
         <h2 id={id}>{title}</h2>
-        <button
-          className="icon-button"
-          aria-label="Tutup dialog"
-          onClick={() => close()}
-        >
+        <button type="button" className="icon-button" aria-label="Tutup dialog" disabled={closeDisabled} onClick={() => close()}>
           <Icon name="close" />
         </button>
       </div>
@@ -506,72 +586,112 @@ export function FormModal({
   danger?: boolean;
   wide?: boolean;
 }) {
-  const { error, setError } = useAction();
+  const [scope] = useState(() => Symbol());
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<ValidationErrors>({});
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
-  async function handle(e: FormEvent<HTMLFormElement>, close: (force?: boolean) => void) {
-    e.preventDefault();
-    if (busy) return;
-    const data = new FormData(e.currentTarget);
+  const saving = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  const summaryId = useId();
+  useDirtyDraft(dirty || busy, scope);
+
+  useLayoutEffect(() => {
+    if (!busy && message && form.current?.closest("dialog[open]")) summary.current?.focus();
+  }, [busy, message]);
+
+  // Some consumers supply native named controls instead of Field/Select. Link
+  // their invalid state to the corresponding error summary rather than omitting it.
+  useEffect(() => {
+    const cleanups: (() => void)[] = [];
+    for (const name of Object.keys(errors)) {
+      const control = form.current?.elements.namedItem(name);
+      if (!(control instanceof HTMLElement) || control.closest(".field:has(> .field-error)")) continue;
+      const previousInvalid = control.getAttribute("aria-invalid");
+      const previousDescription = control.getAttribute("aria-describedby");
+      control.setAttribute("aria-invalid", "true");
+      control.setAttribute("aria-describedby", [previousDescription, `${summaryId}-${name}`].filter(Boolean).join(" "));
+      cleanups.push(() => {
+        if (previousInvalid === null) control.removeAttribute("aria-invalid");
+        else control.setAttribute("aria-invalid", previousInvalid);
+        if (previousDescription === null) control.removeAttribute("aria-describedby");
+        else control.setAttribute("aria-describedby", previousDescription);
+      });
+    }
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [errors, summaryId]);
+
+  async function handle(event: FormEvent<HTMLFormElement>, close: (force?: boolean) => void) {
+    event.preventDefault();
+    if (saving.current) return;
+    const data = new FormData(event.currentTarget);
+    saving.current = true;
     setBusy(true);
+    setMessage("");
+    setErrors({});
     try {
       await onSubmit(data);
+      setDirty(false);
       close(true);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menyimpan.");
+    } catch (problem) {
+      setMessage(problem instanceof Error ? problem.message : "Gagal menyimpan. Coba lagi.");
+      if (typeof problem === "object" && problem && "errors" in problem && typeof problem.errors === "object" && problem.errors) {
+        const fields = Object.entries(problem.errors).flatMap(([name, value]) =>
+          typeof value === "string" || (Array.isArray(value) && value.every((item) => typeof item === "string")) ? [[name, value]] : []);
+        setErrors(Object.fromEntries(fields));
+      }
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   }
-  return (
-    <Modal
-      title={title}
-      onClose={onClose}
-      wide={wide}
-      beforeClose={() => !busy && (!dirty || window.confirm("Perubahan belum disimpan. Tutup tanpa menyimpan?"))}
-    >
-      {(close) => <form onSubmit={(e) => void handle(e, close)} onChange={() => setDirty(true)}>
-        <div className="form-stack">
-          {children}
-          <ErrorMessage error={error} />
-        </div>
+
+  return <DraftScope.Provider value={scope}>
+    <Dialog title={title} onClose={onClose} wide={wide} closeDisabled={busy}>
+      {(close: (force?: boolean) => void) => <form ref={form} onSubmit={(event) => void handle(event, close)} onChange={(event) => {
+        setDirty(true);
+        const field = event.target;
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) {
+          setErrors((current) => {
+            if (!Object.hasOwn(current, field.name)) return current;
+            const next = { ...current };
+            delete next[field.name];
+            return next;
+          });
+        }
+      }}>
+        {message && <div className="notice error form-error-summary" role="alert" tabIndex={-1} ref={summary}>
+          <p>{message}</p>
+          {Object.keys(errors).length > 0 && <ul>{Object.keys(errors).map((name) => {
+            const hint = messageFor(errors, name);
+            const field = form.current?.elements.namedItem(name);
+            return hint && <li id={`${summaryId}-${name}`} key={name}>{field instanceof HTMLElement ? <button type="button" className="form-error-link"
+              onClick={() => field.focus()}>{hint}</button> : hint}</li>;
+          })}</ul>}
+        </div>}
+        <fieldset className="form-stack feedback-fields" disabled={busy}>
+          <FormErrors.Provider value={errors}>{children}</FormErrors.Provider>
+        </fieldset>
         <div className="modal-footer">
-          <Button type="button" variant="secondary" onClick={() => close()} disabled={busy}>
-            Batal
-          </Button>
-          <Button
-            variant={danger ? "danger" : "primary"}
-            type="submit"
-            disabled={busy}
-          >
-            {busy ? "Menyimpan…" : submit}
-          </Button>
+          <Button type="button" variant="secondary" onClick={() => close()} disabled={busy}>Batal</Button>
+          <Button type="submit" variant={danger ? "danger" : "primary"} disabled={busy}>{busy ? "Menyimpan…" : submit}</Button>
         </div>
       </form>}
-    </Modal>
-  );
+    </Dialog>
+  </DraftScope.Provider>;
 }
+
+// The demo is not mounted by the live app. Keep its original link-guard contract.
 export function useUnsaved(dirty: boolean) {
+  useDraftGuard(dirty);
   useEffect(() => {
     if (!dirty) return;
-    const unload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
+    const click = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#/"]') : null;
+      if (link && link.getAttribute("href") !== location.hash && !confirmDraftExit()) event.preventDefault();
     };
-    const click = (e: MouseEvent) => {
-      const a = (e.target as Element).closest("a");
-      if (
-        a?.getAttribute("href")?.startsWith("#/") &&
-        !window.confirm(
-          "Perubahan belum disimpan. Tetap keluar tanpa menyimpan?",
-        )
-      )
-        e.preventDefault();
-    };
-    window.addEventListener("beforeunload", unload);
     document.addEventListener("click", click);
-    return () => {
-      window.removeEventListener("beforeunload", unload);
-      document.removeEventListener("click", click);
-    };
+    return () => document.removeEventListener("click", click);
   }, [dirty]);
 }

@@ -1,0 +1,96 @@
+/* Reference swatches. Supporting surfaces are mixed only from these five colors. */
+:root {
+  --palette-espresso: #1a0f0a;
+  --palette-bark: #3a2316;
+  --palette-walnut: #5b3b2a;
+  --palette-taupe: #a68c7b;
+  --palette-cream: #f4efea;
+  --shadow-ink: var(--palette-espresso);
+
+  color-scheme: light;
+  --canvas: color-mix(in srgb, var(--palette-taupe) 15%, var(--palette-cream));
+  --paper: var(--palette-cream);
+  --ink: var(--palette-espresso);
+  --muted: var(--palette-walnut);
+  --line: color-mix(in srgb, var(--palette-taupe) 52%, var(--palette-cream));
+  --copper: var(--palette-walnut);
+  --copper-hover: var(--palette-bark);
+  --copper-light: color-mix(in srgb, var(--palette-taupe) 26%, var(--palette-cream));
+  --on-primary: var(--palette-cream);
+  --sage: var(--palette-bark);
+  --field-bg: var(--palette-cream);
+  --field-edge: color-mix(in srgb, var(--palette-walnut) 35%, var(--palette-taupe));
+  --surface-hover: color-mix(in srgb, var(--palette-taupe) 32%, var(--palette-cream));
+  --focus-ring: var(--palette-walnut);
+  --rail-bg: var(--palette-espresso);
+  --rail-panel: var(--palette-bark);
+  --rail-text: var(--palette-cream);
+  --rail-muted: var(--palette-taupe);
+  --rail-border: var(--palette-walnut);
+  --rail-active: var(--palette-taupe);
+  --rail-on-active: var(--palette-espresso);
+  --rail-focus: var(--palette-cream);
+  --error-text: var(--palette-espresso);
+  --error-bg: color-mix(in srgb, var(--palette-taupe) 44%, var(--palette-cream));
+  --error-edge: var(--palette-walnut);
+  --warning-text: var(--palette-bark);
+  --warning-bg: color-mix(in srgb, var(--palette-taupe) 32%, var(--palette-cream));
+  --warning-edge: var(--field-edge);
+  --success-bg: color-mix(in srgb, var(--palette-taupe) 18%, var(--palette-cream));
+  --success-edge: var(--field-edge);
+  --danger-bg: var(--palette-espresso);
+  --danger-hover: var(--palette-bark);
+  --on-danger: var(--palette-cream);
+  --plot-income: var(--palette-espresso);
+  --plot-expense: var(--palette-walnut);
+  --backdrop: color-mix(in srgb, var(--shadow-ink) 68%, transparent);
+  --raised-shadow: 0 18px 44px color-mix(in srgb, var(--shadow-ink) 24%, transparent);
+}
+
+/* One preference sets the same colors in every authenticated workspace. */
+@media screen {
+  .dashboard-workspace[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: var(--palette-espresso);
+    --paper: var(--palette-bark);
+    --ink: var(--palette-cream);
+    --muted: color-mix(in srgb, var(--palette-cream) 40%, var(--palette-taupe));
+    --line: color-mix(in srgb, var(--palette-taupe) 42%, var(--palette-walnut));
+    --copper: var(--muted);
+    --copper-hover: var(--palette-cream);
+    --copper-light: var(--palette-walnut);
+    --on-primary: var(--palette-espresso);
+    --sage: var(--palette-cream);
+    --field-bg: color-mix(in srgb, var(--palette-espresso) 65%, var(--palette-bark));
+    --field-edge: var(--palette-taupe);
+    --surface-hover: var(--palette-walnut);
+    --focus-ring: var(--palette-cream);
+    --rail-muted: var(--muted);
+    --error-text: var(--palette-cream);
+    --error-bg: var(--palette-walnut);
+    --error-edge: var(--palette-taupe);
+    --warning-text: var(--palette-cream);
+    --warning-bg: var(--palette-walnut);
+    --warning-edge: var(--palette-taupe);
+    --success-bg: var(--palette-bark);
+    --success-edge: var(--palette-taupe);
+    --danger-bg: var(--palette-walnut);
+    --danger-hover: var(--palette-espresso);
+    --plot-income: var(--palette-cream);
+    --plot-expense: var(--palette-taupe);
+  }
+}
+
+/* Switch text and surface contrast together. Keep only the press feedback animated. */
+.dashboard-workspace :is(a.button, button.button) { transition-property: transform; }
+.theme-switch { flex: 0 0 auto; gap: 9px; min-height: 44px; font-size: 13px; }
+.theme-switch-track { width: 30px; height: 18px; display: flex; align-items: center; padding: 2px; flex-shrink: 0; border: 1px solid var(--field-edge); background: var(--canvas); border-radius: 10px; }
+.theme-switch-track i { width: 12px; aspect-ratio: 1; border-radius: 50%; background: var(--muted); }
+.theme-switch[aria-pressed="true"] .theme-switch-track { background: var(--copper); border-color: var(--copper); justify-content: flex-end; }
+.theme-switch[aria-pressed="true"] .theme-switch-track i { background: var(--on-primary); }
+.dashboard-workspace .button.primary { background: var(--copper); color: var(--on-primary); }
+.dashboard-workspace .button.primary:hover:not(:disabled) { background: var(--copper-hover); color: var(--on-primary); }
+.dashboard-workspace .button.secondary { background: var(--paper); color: var(--ink); border-color: var(--field-edge); }
+.dashboard-workspace .button.secondary:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--muted); }
+.dashboard-workspace .notice { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-edge); }
+.dashboard-workspace .notice.error { background: var(--error-bg); color: var(--error-text); border-color: var(--error-edge); }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cream">#F6F3EC</color>
-    <color name="charcoal">#292D2C</color>
-    <color name="copper">#914B2D</color>
+    <color name="cream">#F4EFEA</color>
+    <color name="charcoal">#1A0F0A</color>
+    <color name="copper">#5B3B2A</color>
+    <color name="bark">#3A2316</color>
 </resources>

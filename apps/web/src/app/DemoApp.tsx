@@ -504,7 +504,11 @@ function Login() {
   const accounts = state.users.filter((user) => user.active);
   const selected = accounts.find((user) => user.username === username) ?? accounts[0];
 
-  return <LoginLayout demo>
+  return <LoginLayout copy={{
+    title: "Masuk demo", heading: "Masuk demo",
+    intro: "Pilih akun untuk melihat cara kerja aplikasi dengan data contoh.",
+    footer: "Perubahan hanya tersimpan di browser ini.",
+  }}>
     {selected ? <form aria-label="Masuk demo" onSubmit={(event) => {
       event.preventDefault();
       action(() => login(selected.username));

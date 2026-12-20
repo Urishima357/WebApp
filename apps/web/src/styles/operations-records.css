@@ -1,0 +1,50 @@
+/* Read lists as a ledger; keep draft controls aligned without adding fixed-width columns. */
+.ops-record-panel,
+.ops-record-form,
+.ops-record-stack,
+.ops-picker { min-width: 0; overflow-wrap: anywhere; }
+.ops-record-stack { display: grid; gap: 16px; }
+.ops-record-stack > .panel { margin: 0; }
+.ops-record-panel .panel-heading { margin-bottom: 16px; }
+.ops-record-panel .ops-list, .ops-picker .ops-list { margin-top: 12px; }
+.ops-list-state { margin-block: 12px; color: var(--muted); }
+.ops-muted { display: block; color: var(--muted); }
+.ops-record-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 10px 12px; }
+.ops-receipt-list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) {
+  .ops-receipts-grid.has-receipt-pane > :first-child { display: none; }
+  .page-actions:has(.ops-receipt-list-actions.has-receipt-pane) { display: none; }
+}
+:is(.ops-record-panel, .ops-record-form, .ops-picker) .field :is(input, select, textarea) { min-width: 0; }
+:is(.ops-record-panel, .ops-record-form, .ops-picker) .field :is(select, button.ops-choice):not(:disabled):hover { border-color: var(--copper); }
+:is(.ops-record-panel, .ops-record-form, .ops-picker) .field select:not(:disabled):active { outline: 1px solid var(--copper); outline-offset: -1px; }
+.ops-record-panel :is(button, .button), .ops-record-form :is(button, .button), .ops-picker button { min-width: 44px; min-height: 44px; }
+.field .ops-choice { display: flex; flex-wrap: wrap; justify-content: flex-start; justify-self: stretch; align-items: baseline; gap: 4px 8px; margin: 0; text-align: left; }
+.field .ops-choice small { color: var(--muted); }
+.operations-shell .page-body .field .button.ops-choice[aria-invalid="true"] { border-color: var(--error-text); }
+.ops-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ops-pagination p { color: var(--muted); margin: 0; }
+.ops-pagination > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-pagination button { margin: 0; }
+.ops-pagination button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
+.ops-pagination button[aria-disabled="true"]:is(:hover, :active) { text-decoration: none; transform: none; }
+.ops-pane-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.ops-pane-heading h2, .ops-pane-heading .button { margin: 0; }
+.ops-receipt-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px; margin-block: 12px; }
+.ops-receipt-meta dt { color: var(--muted); font-size: 14px; }
+.ops-receipt-meta dd { margin: 3px 0 0; }
+.ops-receipt-review { list-style: none; padding: 0; margin: 14px 0 0; }
+.ops-receipt-review li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; border-top: 1px solid var(--line); padding: 10px 0; }
+.ops-receipt-review small { display: block; color: var(--muted); }
+.ops-receipt-quantity { font-variant-numeric: tabular-nums; }
+.ops-receipt-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding-block: 10px; border-block: 1px solid var(--line); }
+.ops-record-form fieldset.ops-receipt-line { border-top: 1px solid var(--line); padding-top: 6px; }
+.ops-receipt-line legend { padding-inline: 0 8px; font-weight: 700; }
+.ops-receipt-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 10px; }
+.ops-receipt-cancel, .ops-receipt-cancel .ops-toolbar { margin-block: 12px 0; }
+.ops-receipt-line .button, .ops-record-form .ops-toolbar { margin-block: 0; }
+.ops-picker .ops-row > div { min-width: 0; }
+
+/* Headings and notice containers programmatically receive focus after opening or failing a form. */
+:is(.ops-record-panel, .ops-record-form) [tabindex="-1"] { scroll-margin-block: 20px 100px; }
+:is(.ops-record-panel, .ops-record-form) [tabindex="-1"]:focus-visible { outline: 2px solid var(--copper-hover); outline-offset: 3px; }

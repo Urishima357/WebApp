@@ -1,0 +1,14 @@
+.audit-filter, .audit-diff { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); align-items: end; }
+.audit-filter .ops-toolbar { margin: 0; }
+.audit-filter .field { min-width: 0; }
+.audit-change { padding-block: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.audit-change summary { min-height: 48px; padding-block: 6px; }
+.audit-change summary span { display: block; color: var(--muted); }
+.audit-change summary:hover strong { text-decoration: underline; }
+.audit-change summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.audit-change[open] summary strong { color: var(--copper); }
+.audit-diff { align-items: start; margin-top: 12px; }
+.audit-diff dl, .audit-diff dd { margin: 0; }
+.audit-diff dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.audit-diff dt { color: var(--muted); }
+.audit-diff ol { margin-block: 0; padding-left: 20px; }

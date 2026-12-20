@@ -1,0 +1,19 @@
+.expense-policy { color: var(--muted); margin-bottom: 18px; font-size: 14px; max-width: 72ch; }
+.expense-recovery > p { margin-bottom: 8px; }
+.expense-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 12px; margin-bottom: 20px; }
+.expense-filters > .notice { grid-column: 1 / -1; }
+.expense-filter-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.expense-entry { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, auto) auto; align-items: center; gap: 12px 18px; border-top: 1px solid var(--line); padding-block: 18px; overflow-wrap: anywhere; }
+.expense-entry-detail, .expense-entry-value { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.expense-entry-detail > strong, .expense-entry-value > strong { font-size: 16px; }
+.expense-entry-detail > strong { white-space: pre-wrap; }
+.expense-entry-value { justify-items: end; }
+.expense-entry-value > strong { font-variant-numeric: tabular-nums; }
+.expense-entry:last-child { padding-bottom: 2px; }
+@media (max-width: 900px) { .expense-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) {
+  .expense-filters { grid-template-columns: minmax(0, 1fr); }
+  .expense-entry { grid-template-columns: minmax(0, 1fr) auto; }
+  .expense-entry-detail { grid-column: 1 / -1; }
+  .expense-entry-value { justify-items: start; }
+}

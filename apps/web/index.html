@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#292d2c" />
+    <meta name="theme-color" content="#1a0f0a" />
     <meta
       name="description"
       content="Sistem operasional bengkel Garasi Hobby."
@@ -14,10 +14,59 @@
     <link rel="preload" href="/fonts/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Garasi Hobby | Bengkel</title>
+    <style>
+      /* The recovery screen must work before the CSS and JS bundles are ready. */
+      .app-startup {
+        box-sizing: border-box; min-height: 90vh; display: grid; align-content: center;
+        justify-items: start; gap: 12px; padding: 24px max(16px, calc((100% - 36rem) / 2));
+        background: #f4efea; color: #1a0f0a; font-family: system-ui, sans-serif;
+      }
+      .app-startup [hidden] { display: none; }
+      .app-startup :is(h1, p) { margin: 0; }
+      .app-startup button, .app-startup a {
+        min-height: 44px; padding: 8px 16px; border: 1px solid #5b3b2a; border-radius: 8px;
+        background: #5b3b2a; color: #f4efea; font: inherit; cursor: pointer;
+      }
+      .app-startup :is(button, a):hover { background: #3a2316; text-decoration: underline; }
+      .app-startup :is(button, a):active { border-color: currentColor; }
+      .app-startup :is(button, a):focus-visible { outline: 2px solid #5b3b2a; outline-offset: 3px; }
+      .app-startup #startup-link { display: inline-flex; align-items: center; text-decoration: none; }
+      .app-startup #startup-link:hover { text-decoration: underline; }
+      .app-startup[data-watching] #startup-link { display: none; }
+    </style>
   </head>
   <body>
-    <div id="root"><p role="status" class="app-loading">Memuat Garasi Hobby…</p></div>
-    <noscript>Aktifkan JavaScript untuk membuka Garasi Hobby.</noscript>
+    <div id="root"></div>
+    <main id="app-startup" class="app-startup" aria-labelledby="startup-title">
+      <h1 id="startup-title">Garasi Hobby</h1>
+      <p id="startup-status" role="status">Memuat Garasi Hobby… Jika aplikasi tidak terbuka, muat ulang halaman.</p>
+      <noscript>Aktifkan JavaScript untuk membuka Garasi Hobby.</noscript>
+      <a id="startup-link" href="./">Muat ulang</a>
+      <button type="button" id="startup-retry" hidden>Muat ulang</button>
+    </main>
+    <script>
+      (() => {
+        const screen = document.getElementById('app-startup');
+        const status = document.getElementById('startup-status');
+        const retry = document.getElementById('startup-retry');
+        const fail = () => {
+          if (!screen.isConnected) return;
+          status.textContent = 'Aplikasi belum dapat dimuat. Periksa koneksi, lalu muat ulang.';
+          retry.hidden = false;
+        };
+        screen.dataset.watching = '';
+        status.textContent = 'Memuat Garasi Hobby…';
+        retry.addEventListener('click', () => location.reload());
+        // This handler also sees bundle errors when absolutely no React code runs.
+        addEventListener('error', (event) => {
+          const element = event.target;
+          if (element instanceof HTMLScriptElement ||
+              (element instanceof HTMLLinkElement && /^(stylesheet|modulepreload)$/.test(element.rel)) ||
+              event instanceof ErrorEvent) fail();
+        }, true);
+        setTimeout(fail, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

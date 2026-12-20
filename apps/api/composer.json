@@ -4,7 +4,11 @@
     "type": "project",
     "require": {
         "php": "^8.3",
-        "laravel/framework": "^13.0"
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-pdo_mysql": "*",
+        "brick/math": "^1.0",
+        "laravel/framework": "^13.48"
     },
     "autoload": {
         "psr-4": {

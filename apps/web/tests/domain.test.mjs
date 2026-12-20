@@ -8,6 +8,7 @@ import {
   total,
 } from "../src/lib/domain.ts";
 import { seedState } from "../src/lib/seed.ts";
+import { axisStep, formatRupiah, jakartaDay, parseExpenseAmount, periodTotals, plotFraction, readFinancialDays } from "../src/lib/finance.ts";
 
 let checks = 0;
 function test(name, fn) {
@@ -297,5 +298,27 @@ test('diskon di atas batas menunggu owner dan menghalangi pembayaran', () => {
   s = exec(s, { type: 'discountDecision', id: t.id, kind: 'transaction', approve: true, reason: 'Sesuai kebijakan' });
   s = exec(s, { type: 'pay', id: t.id, method: 'Tunai', received: 70000, reference: '' }, 'u2');
   assert.equal(s.transactions.at(-1).status, 'Final');
+});
+test("pengeluaran hanya rupiah bulat positif dan mengikuti batas server", () => {
+  assert.equal(parseExpenseAmount("000001"), "1");
+  assert.equal(parseExpenseAmount("1000000000000"), "1000000000000");
+  for (const value of ["", "0", "1.2", "1.000", "-1", "1000000000001", "1e3", "55,5"]) assert.equal(parseExpenseAmount(value), undefined);
+});
+test("ringkasan memproses 90 hari berurutan dan tidak membulatkan rupiah", () => {
+  const row = { income: "0", expense: "0", paid_invoices: 0, expenses: 0, completed_orders: 0 };
+  const days = Array.from({ length: 90 }, (_, i) => ({ ...row, date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10) }));
+  days[89] = { ...days[89], income: "9007199254740993", expense: "9007199254740995", paid_invoices: 1, expenses: 2, completed_orders: 1 };
+  assert.equal(readFinancialDays(days), days);
+  assert.deepEqual(periodTotals(days.slice(-30)), { income: 9007199254740993n, expense: 9007199254740995n, net: -2n, invoices: 1, expenses: 2, completed: 1 });
+  assert(formatRupiah(days[89].income).includes("9.007.199.254.740.993"));
+  assert.equal(readFinancialDays(days.slice(1)), undefined);
+  assert.equal(readFinancialDays([...days.slice(1), days[89]]), undefined);
+});
+test("tanggal bayar mengikuti WIB dan grafik memakai satu skala rupiah", () => {
+  assert.equal(jakartaDay(new Date("2026-12-19T16:59:59Z")), "2026-12-19");
+  assert.equal(jakartaDay(new Date("2026-12-19T17:00:00Z")), "2026-12-20");
+  assert.equal(axisStep(0n), 1n);
+  assert.equal(axisStep(100_000n), 50_000n);
+  assert.equal(plotFraction(90_000n, 200_000n), .45);
 });
 console.log(`${checks} pemeriksaan domain lulus.`);

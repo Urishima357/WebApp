@@ -1,9 +1,15 @@
-import { StrictMode } from "react";
+import { Component, StrictMode, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { Component } from "react";
 import type { ReactNode } from "react";
 import App from "./app/App.tsx";
 import "./styles/global.css";
+import "./styles/feedback.css";
+import "./styles/theme.css";
+
+function RemoveStartup() {
+  useLayoutEffect(() => { document.getElementById("app-startup")?.remove(); }, []);
+  return null;
+}
 
 class ErrorBoundary extends Component<
   { children: ReactNode },
@@ -18,7 +24,7 @@ class ErrorBoundary extends Component<
       <main className="fatal-error">
         <h1>Halaman tidak dapat dimuat</h1>
         <p>Data tersimpan tidak dihapus. Muat ulang untuk mencoba kembali.</p>
-        <button onClick={() => location.reload()}>Muat ulang</button>
+        <button type="button" className="button" onClick={() => location.reload()}>Muat ulang</button>
       </main>
     ) : (
       this.props.children
@@ -27,6 +33,7 @@ class ErrorBoundary extends Component<
 }
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <RemoveStartup />
     <ErrorBoundary>
       <App />
     </ErrorBoundary>

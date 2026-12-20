@@ -1,0 +1,50 @@
+/* The shared shelf keeps the WO list scannable, while each form owns one decision. */
+.wo-frame .panel { min-width: 0; overflow-wrap: anywhere; }
+.wo-form .button, .wo-frame .ops-print-card .button { max-width: 100%; }
+.wo-frame .field > label, .wo-check > label { line-height: 1.45; }
+.wo-frame .field :is(input, select, textarea) { max-width: 100%; }
+.wo-frame .field textarea { min-height: 84px; }
+.wo-frame .field select { text-overflow: ellipsis; }
+.wo-field-error { color: var(--error-text); font-weight: 600; }
+.wo-frame .wo-feedback { margin-block: 0 12px; }
+.wo-frame [tabindex="-1"]:focus { outline: 2px solid var(--copper); outline-offset: 3px; }
+.wo-frame :is(.wo-feedback, [tabindex="-1"], textarea, label) { scroll-margin-block: 24px 96px; }
+.wo-frame .wo-hint { color: var(--muted); font-size: .875rem; }
+.wo-frame :is(.field, .wo-check) :is(input, select, textarea):enabled:hover { border-color: var(--copper); }
+.wo-frame .wo-check input { accent-color: var(--copper); min-width: 1.125rem; min-height: 1.125rem; }
+.wo-form .wo-hint a { color: var(--copper); display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.wo-frame :is(.wo-hint a, .wo-photos a):hover { text-decoration-thickness: .15em; }
+.wo-frame :is(.wo-hint a, .wo-photos a):active { color: var(--copper-hover, var(--copper)); }
+.wo-picker, .wo-filters { display: grid; gap: 8px; }
+.wo-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.wo-picker-message { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wo-results { margin-block: 12px; min-height: 4rem; }
+.wo-results .ops-row .button { margin-top: 0; }
+.wo-pagination { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.wo-pagination span { grid-area: 1 / 1 / auto / -1; color: var(--muted); font-size: .875rem; }
+.wo-pagination .button { margin: 0; padding-inline: 8px; }
+.wo-recheck .notice { margin-block-start: 0; }
+.wo-recheck .notice:last-child { margin-block-end: 0; }
+.wo-detail-grid > .ops-print-card { grid-column: 1 / -1; }
+.wo-compact-list { margin-block: 0; padding-inline-start: 1.25rem; }
+.wo-compact-list:empty { display: none; }
+.wo-compact-list li + li { margin-block-start: 4px; }
+.wo-estimate-summary > :not(:first-child) + :not(.wo-compact-list), .wo-photos .wo-photo-slot + :is(.wo-photo-slot, .wo-hint) { margin-block-start: 12px; }
+.wo-estimate-summary h3 { font-size: 1rem; }
+.wo-photos .wo-photo-slot + .wo-photo-slot { border-block-start: 1px solid var(--line); padding-block-start: 12px; }
+.wo-photos .wo-photo-slot .button { margin: 0; }
+.wo-photo { display: block; width: 100%; height: auto; max-height: 60dvh; object-fit: contain; }
+.wo-invoice-mobile { display: none; }
+.ops-invoice .wo-invoice-totals { display: grid; gap: 8px; margin-block: 12px 0; }
+.wo-invoice-totals > div { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; }
+.wo-invoice-totals dd { margin: 0; text-align: end; }
+.wo-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media screen and (min-width: 640px) {
+  .wo-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; }
+}
+@media screen and (max-width: 630px) {
+  .ops-invoice .wo-invoice-wide { display: none; }
+  .ops-invoice .wo-invoice-mobile { display: block; color: var(--muted); font-size: .875em; }
+  .ops-invoice table { font-size: .8125rem; }
+}

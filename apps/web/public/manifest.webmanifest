@@ -3,8 +3,8 @@
   "short_name": "Garasi Hobby",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f3ec",
-  "theme_color": "#292d2c",
+  "background_color": "#f4efea",
+  "theme_color": "#1a0f0a",
   "lang": "id",
   "icons": [
     {

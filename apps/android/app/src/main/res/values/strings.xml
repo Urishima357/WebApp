@@ -3,15 +3,25 @@
     <string name="app_name">GABY</string>
 
     <string name="config_title">URL belum dikonfigurasi</string>
-    <string name="config_detail">Build APK ini tanpa alamat aplikasi. Build ulang dengan properti -PgabyAppUrl=https://domain-anda.</string>
-    <string name="config_invalid_title">URL tidak valid</string>
-    <string name="config_invalid_detail">Alamat aplikasi harus memakai HTTPS. Build ulang dengan properti -PgabyAppUrl=https://domain-anda.</string>
+    <string name="config_detail">Versi ini belum memiliki alamat aplikasi. Hubungi pengelola untuk mendapatkan APK yang benar.</string>
+    <string name="config_invalid_title">URL aplikasi tidak valid</string>
+    <string name="config_invalid_detail">Versi ini tidak memakai alamat HTTPS yang valid. Hubungi pengelola untuk mendapatkan APK yang benar.</string>
 
-    <string name="error_title">Tidak dapat terhubung</string>
+    <string name="loading">Memuat aplikasi</string>
+    <string name="error_title">Halaman tidak dapat dibuka</string>
     <string name="error_detail">Periksa koneksi internet, lalu coba lagi.</string>
-    <string name="error_ssl">Koneksi tidak aman. Sertifikat server tidak valid.</string>
-    <string name="no_handler">Tidak ada aplikasi untuk membuka tautan ini.</string>
-    <string name="choose_file">Pilih foto</string>
-    <string name="print_job_name">Nota Garasi Hobby</string>
+    <string name="error_http">Server menolak atau gagal memuat halaman (HTTP %1$d). Coba lagi atau hubungi pengelola jika masalah berulang.</string>
+    <string name="error_ssl">Koneksi dibatalkan karena sertifikat server tidak valid. Hubungi pengelola jika masalah berulang.</string>
+    <string name="error_navigation">Alamat tujuan berbeda dari alamat aplikasi. Coba buka kembali halaman awal. Jika masalah berulang, hubungi pengelola.</string>
+    <string name="error_renderer">Tampilan web berhenti. Buka ulang halaman; perubahan yang belum disimpan mungkin hilang.</string>
+    <string name="error_webview">Android System WebView tidak tersedia. Aktifkan atau perbarui WebView, lalu coba lagi.</string>
     <string name="retry">Coba lagi</string>
+    <string name="no_handler">Tidak ada aplikasi untuk membuka tautan ini.</string>
+    <string name="link_blocked">Tautan ini tidak menggunakan HTTPS yang valid.</string>
+    <string name="photo_invalid">Pilih foto JPEG, PNG, atau WebP yang dapat dibaca.</string>
+    <string name="photo_reselect">Halaman telah dimuat ulang. Periksa dokumen yang terbuka lalu pilih kembali fotonya.</string>
+    <string name="photo_picker_unavailable">Pemilih foto Android tidak tersedia.</string>
+    <string name="print_job_name">Nota Garasi Hobby</string>
+    <string name="print_unavailable">Layanan cetak tidak tersedia. Periksa setelan cetak Android, lalu coba lagi.</string>
+    <string name="print_page_changed">Halaman nota berubah. Buka kembali nota untuk mencetak.</string>
 </resources>

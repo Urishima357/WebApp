@@ -1,0 +1,23 @@
+{
+    "migrations": ["SELECT"],
+    "catalog_write_locks": ["SELECT", "UPDATE"],
+    "users": ["SELECT", "INSERT", "UPDATE"],
+    "catalog": ["SELECT", "INSERT", "UPDATE"],
+    "document_counters": ["SELECT", "INSERT", "UPDATE"],
+    "work_orders": ["SELECT", "INSERT", "UPDATE"],
+    "receipts": ["SELECT", "INSERT", "UPDATE"],
+    "receipt_lines": ["SELECT", "INSERT", "UPDATE"],
+    "showroom_units": ["SELECT", "INSERT", "UPDATE"],
+    "customers": ["SELECT", "INSERT"],
+    "vehicles": ["SELECT", "INSERT"],
+    "suppliers": ["SELECT", "INSERT"],
+    "work_lines": ["SELECT", "INSERT"],
+    "approvals": ["SELECT", "INSERT"],
+    "work_photos": ["SELECT", "INSERT"],
+    "stock_movements": ["SELECT", "INSERT"],
+    "invoices": ["SELECT", "INSERT"],
+    "expenses": ["SELECT", "INSERT", "UPDATE"],
+    "audit_events": ["SELECT", "INSERT"],
+    "work_commands": ["SELECT", "INSERT"],
+    "work_transfer_references": ["SELECT", "INSERT"]
+}

@@ -1,0 +1,33 @@
+/* Keep error text adjacent to the field and let long validation messages wrap. */
+.field > label { color: var(--ink); font-size: 13px; font-weight: 500; }
+.field-error { color: var(--error-text); font-size: .875rem; overflow-wrap: anywhere; }
+.login-form .field-error { margin-block: -.35em .6em; }
+.login-form .field-error { text-align: start; }
+.operations-shell .field :is(input, select, textarea)[aria-invalid="true"],
+:is(.field, .login-field) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--error-text); }
+.feedback-fields { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.notice.error.form-error-summary { display: block; margin-bottom: 14px; }
+/* Keep the wordmark readable even over the lightest pixel of the login photo. */
+.login-screen .login-header .brand { display: inline-flex; background: var(--rail-bg); color: var(--rail-text); border-radius: 8px; padding: 8px 12px; }
+
+.form-error-summary:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+.form-error-summary ul { margin: 6px 0 0; padding-inline-start: 1.25em; }
+.form-error-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: inherit; background: transparent; text-decoration: underline; text-underline-offset: .2em; text-align: start; }
+.form-error-link:is(:hover, :active) { text-decoration-thickness: 2px; }
+
+/* Hide the live shell and the native dialog top layer before a suspended tab is painted. */
+:root[data-session-private] { background: var(--rail-bg); }
+:root[data-session-private] .operations-shell,
+:root[data-session-private] .operations-shell *,
+:root[data-session-private] .operations-shell dialog::backdrop { visibility: hidden !important; }
+.session-shield {
+  position: fixed; inset: 0; z-index: 350;
+  display: grid; align-content: center; justify-items: start; gap: 12px;
+  overflow: auto; padding: 24px max(16px, calc((100% - 32rem) / 2));
+  background: var(--canvas); color: var(--ink);
+}
+.session-shield[open] { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; }
+.session-shield::backdrop { background: var(--canvas); }
+.session-shield h2 { font: 600 2rem/1.1 "Barlow Condensed", "Arial Narrow", Arial, sans-serif; }
+.session-shield .notice { margin: 0; overflow-wrap: anywhere; }
+.fatal-error .button:hover { background: var(--copper-hover); text-decoration: underline; }

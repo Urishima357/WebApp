@@ -9,8 +9,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (DB::getDriverName() === 'mysql' && !in_array(DB::getDatabaseName(), ['garasi_hobby_pilot', 'garasi_hobby_pilot_test'], true)) {
-            throw new RuntimeException('Pilot hanya dapat dimigrasi ke database pengembangan pilot.');
+        // The environment-specific allowlist is checked in config/database.php.
+        if (DB::getDriverName() === 'mysql' && DB::getDatabaseName() !== config('database.connections.mysql.database')) {
+            throw new RuntimeException('Koneksi migrasi tidak sesuai target yang diizinkan.');
         }
 
         Schema::create('users', function (Blueprint $t) {

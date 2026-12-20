@@ -1,0 +1,64 @@
+# Include inside a dedicated HTTPS server {} with its own server_name and certificates.
+# Set $gh_release to the absolute release directory and define upstream gh_php for PHP-FPM.
+# The release packager replaces the script hash. Do not include this source template directly.
+root $gh_release/apps/web/dist;
+index index.html;
+server_tokens off;
+access_log off;
+client_max_body_size 20m;
+
+# Hash routes live in the browser. There is no catch-all fallback for API or asset errors.
+location = / {
+    try_files /index.html =404;
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-@@STARTUP_SHA256@@'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" always;
+}
+location = /index.html { return 302 /; }
+location = /manifest.webmanifest {
+    types { application/manifest+json webmanifest; }
+    try_files $uri =404;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control "no-cache" always;
+}
+location ~ ^/(?:assets/[-A-Za-z0-9_]+\.(?:css|js)|(?:brand|icons)/[-A-Za-z0-9_]+\.png|fonts/[-A-Za-z0-9_]+\.(?:woff2|txt)|images/workshop\.jpg|robots\.txt|ASSETS\.md)$ {
+    try_files $uri =404;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control "no-cache" always;
+}
+location ~ ^/(?:pilot/api(?:/|$)|up$|ready$) {
+    # Probes are local by default. Add only trusted monitor addresses if needed.
+    set $gh_probe "$uri:$remote_addr";
+    if ($gh_probe ~ "^/(up|ready):(?!127[.]0[.]0[.]1$|::1$)") { return 404; }
+    fastcgi_param QUERY_STRING $query_string;
+    fastcgi_param REQUEST_METHOD $request_method;
+    fastcgi_param CONTENT_TYPE $content_type;
+    fastcgi_param CONTENT_LENGTH $content_length;
+    fastcgi_param REQUEST_URI $request_uri;
+    fastcgi_param SERVER_PROTOCOL $server_protocol;
+    fastcgi_param REQUEST_SCHEME $scheme;
+    fastcgi_param HTTPS $https if_not_empty;
+    fastcgi_param GATEWAY_INTERFACE CGI/1.1;
+    fastcgi_param REMOTE_ADDR $remote_addr;
+    fastcgi_param REMOTE_PORT $remote_port;
+    fastcgi_param SERVER_ADDR $server_addr;
+    fastcgi_param SERVER_PORT $server_port;
+    fastcgi_param SERVER_NAME $server_name;
+    fastcgi_param REDIRECT_STATUS 200;
+    # No stale OPcache entries when the deployment symlink moves to a new release.
+    root $gh_release/apps/api/public;
+    fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+    fastcgi_param SCRIPT_NAME /index.php;
+    fastcgi_param DOCUMENT_ROOT $realpath_root;
+    fastcgi_param HTTP_PROXY "";
+    fastcgi_param HTTP_X_FORWARDED_FOR "";
+    fastcgi_param HTTP_X_FORWARDED_HOST "";
+    fastcgi_param HTTP_X_FORWARDED_PROTO "";
+    fastcgi_param HTTP_X_FORWARDED_PORT "";
+    fastcgi_hide_header X-Powered-By;
+    fastcgi_cache off;
+    fastcgi_pass gh_php;
+}
+location / { return 404; }

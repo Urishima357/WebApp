@@ -4,47 +4,51 @@ Reading this as: aplikasi operasional bengkel dan showroom untuk tim Garasi Hobb
 
 ## Arah yang dipertahankan
 
-- Krem `#F6F3EC` sebagai meja kerja, charcoal `#292D2C` sebagai rangka, tembaga gelap `#914B2D` hanya untuk aksi utama. Sage dan merah hanya menyatakan status.
-- Barlow Condensed mengingatkan tulisan papan bengkel; DM Sans membuat tabel dan formulir terbaca. Keduanya lokal, bukan font baru.
-- Semua halaman setelah masuk berbagi kerangka brown–gold. Ringkasan Owner mempertahankan susunan kartu khusus; layar Masuk dan demo tidak ikut berubah.
-- Di desktop, header judul dan aksi mengikuti tepi atas rel. Rel ikon 72 px melebar ke 232 px di atas konten. Di HP, navigasi bawah tetap berlabel. Ukuran 12 px dikhususkan untuk metadata dan label navigasi.
+- Lima swatch dari referensi pemilik menjadi dasar seluruh antarmuka: espresso `#1A0F0A` untuk bingkai dan inka gelap, cokelat kayu `#3A2316` untuk panel gelap, walnut `#5B3B2A` untuk aksi utama di atas krem, taupe `#A68C7B` sebagai aksen, dan krem `#F4EFEA` untuk panel terang serta teks di latar gelap. Warna permukaan pendukung diturunkan dari kelima swatch. Status selalu disertai teks, bukan bergantung pada warna.
+- Barlow Condensed mengingatkan tulisan papan bengkel; DM Sans membuat tabel, formulir, dan nominal tabular terbaca. Keduanya lokal, bukan font baru.
+- Login, Ringkasan, modul operasional, dan bingkai Android menggunakan palet yang sama. Login tetap krem. Setelah masuk, pilihan terang atau gelap berlaku di seluruh modul, tersimpan di browser, dan tidak berubah saat berpindah halaman.
+- Di desktop, header judul dan aksi mengikuti tepi atas rel. Rel ikon 72 px melebar ke 232 px di atas konten. Ruang di sekeliling emblem dan sebelum menu pertama memisahkan identitas bengkel dari navigasi. Di HP, navigasi bawah tetap berlabel. Ukuran 12 px dikhususkan untuk metadata dan label navigasi.
 - Panel 12 px mengelompokkan satu jenis keputusan; kontrol 8 px, badge 6 px. Ruang 24-32 px memisahkan modul, 12-16 px mengikat isi.
 - Katalog motor mengikuti komposisi foto besar + nama + tahun/harga dari Stitch. Foto belum tersedia tetap placeholder berlabel, bukan motor fiktif.
 - Emblem raster memakai siluet pintu rolling door: bingkai krem dan tiga bilah tembaga dengan kontras yang tetap terlihat pada favicon. Piktogram stensil mengacu pada penandaan peti perkakas dan tetap dipakai untuk navigasi dan tindakan.
 - Aset publik memakai format raster PNG/WebP. Tidak ada ikon SVG.
-- Tabel dan formulir memakai permukaan gelap sesuai arah brown–gold yang dipilih. Mode cetak nota tidak mewarisi tema layar supaya hasilnya tetap hitam di atas putih.
-- Foto hanya referensi demo, bukan inventaris nyata. Angka berasal dari state demo dengan penanda yang terlihat.
+- Tabel dan formulir memakai permukaan netral sesuai tema yang dipilih. Mode cetak nota tetap hitam di atas putih, terlepas dari tema layar.
+- Foto referensi dekoratif bukan inventaris. Angka di ruang kerja utama hanya berasal dari Laravel dan MySQL.
 
-## Ringkasan operasional
+## Ringkasan Owner
 
-Dashboard operasional brown–gold untuk Owner. ENERGY 2 / RHYTHM 3 / MOTION 1. Header rapat dan sejajar dengan tepi atas rel agar judul memberi konteks tanpa menunda kemunculan angka. Tiga kartu atas menampilkan WO aktif, jenis suku cadang bersaldo nol, dan draf barang masuk. Buku status yang lebih lebar dan panel tindak lanjut berada di bawah. Di HP, tindak lanjut mengikuti WO aktif sebelum status, stok, dan barang masuk.
+Reading this as: buku kerja keuangan dan operasional untuk Owner bengkel, ENERGY 2 / RHYTHM 3 / MOTION 1. Ringkasan membuka dengan filter 7, 30, atau 90 hari dan satu jalur langsung untuk mencatat pengeluaran. Nilai selisih kas mendapat panel espresso agar langsung terbaca sebelum pemasukan dan pengeluaran. Di HP, angka keuangan tetap lebih dulu, diikuti grafik dan kegiatan bengkel.
 
-- Espresso dan Walnut memberi ruang baca gelap. Cahaya Caramel hanya dari kanan atas untuk mengikat kartu atas. Golden Beige memberi bobot terbesar pada WO aktif, Sandstone menahan bobot stok, dan Walnut dengan angka Butter membedakan draf. Midnight dipakai pada buku status supaya label lebih menonjol daripada permukaan.
-- Barlow Condensed menyambungkan judul dan angka dengan papan bengkel; DM Sans dipakai untuk label dan tindakan. Emblem dan piktogram stensil tetap mengidentifikasi modul, tanpa ilustrasi besar yang menyaingi angka.
-- Label dan jumlah tetap menyertai meter stok dan batang tahap. Warna emas menunjukkan proporsi, bukan keberhasilan atau bahaya. Waktu terakhir dimuat hanya berubah setelah respons berhasil. Tidak ada grafik penjualan atau angka contoh dalam tampilan aplikasi.
-- Rel desktop menampilkan ikon saat diam. Saat disorot atau menerima fokus keyboard, rel melebar di atas konten agar posisi kartu tetap. Escape menutup rel tanpa memindahkan fokus. Golden Beige menandai halaman aktif, berbeda dari garis fokus. Tidak ada animasi berulang; reduced motion menonaktifkan transisi rel. Navigasi bawah tetap memakai menu dan hak akses yang sama.
+- Satu sumbu rupiah membandingkan pembayaran servis dan pengeluaran per hari. Garis solid dan penanda bulat menandai pemasukan; garis putus-putus dan penanda kotak menandai pengeluaran. Seri memakai kontras terang-gelap dari satu keluarga warna, bukan pengodean berdasarkan rona. Legenda teks, pilihan tanggal dengan keyboard, tooltip, dan tabel harian menghindari pengandalan pada warna saja. Keduanya tetap memakai inka teks yang sama. Grafik punya keadaan kosong, bukan grafik buatan untuk mengisi bidang.
+- Pemasukan hanya nota yang sudah dibayar. Pengeluaran hanya catatan pembayaran aktif menurut tanggal WIB. Selisih arus yang tercatat bukan laba bersih dan bukan saldo bank. Angka servis selesai mengikuti periode; WO aktif, stok habis, dan draf adalah kondisi saat ini. Angka ditampilkan dengan label, tanpa mengandalkan warna.
+- Judul Barlow Condensed mempertahankan karakter papan bengkel. Nominal DM Sans tabular memudahkan membandingkan panjang angka. Jarak antarbagian memisahkan kas, kegiatan, dan tindak lanjut tanpa bayangan dekoratif.
+- Rel desktop melebar di atas area kerja saat disorot atau menerima fokus. Escape mengembalikan rel ke lebar semula tanpa memindahkan fokus. Indikator halaman aktif berbeda dari garis fokus, dan reduced motion menonaktifkan transisi rel. Navigasi bawah mengikuti izin yang sama.
+
+## Jurnal pengeluaran
+
+ENERGY 2 / RHYTHM 2 / MOTION 1. Owner melihat tanggal bayar, kategori, keterangan, referensi opsional, jumlah, dan status. Daftar memisahkan metadata dan rupiah, dengan baris detail utuh pada HP untuk mencegah nominal pecah. Formulir dan konfirmasi pembatalan memanfaatkan dialog yang sudah ada. Konfirmasi pembatalan memakai tombol gelap dengan teks tindakan yang eksplisit. Catatan batal tetap dapat dilihat melalui filter status beserta alasannya. Permintaan simpan yang belum terkonfirmasi memakai pemeriksaan ulang dengan ID yang sama; tidak menyimpan keterangan transaksi di browser.
 
 ## Layar masuk
 
-ENERGY 2 / RHYTHM 1 / MOTION 1. Susunan referensi tetap: merek di kiri atas dan satu kartu fokus di tengah. Palet operasional tidak berubah.
+ENERGY 2 / RHYTHM 1 / MOTION 1. Desain asli: merek di kiri atas dan satu kartu krem sebagai fokus di tengah. Halaman login tidak mengikuti preferensi tema ruang kerja dan tidak memiliki tombol tema.
 
 - Emblem pintu rolling door dan tulisan Bengkel · Priok memberi konteks tempat. Foto referensi motor custom mengisi layar; lapisan gelap menyisakan detail motor di pinggir sambil menjaga tulisan merek terbaca.
-- Kartu krem mengingatkan permukaan meja kerja dan tetap buram agar formulir tidak bersaing dengan foto. Tepi serta bayangan hangat memisahkan kartu dari latar. Sudut kartu lebih besar dari sudut kontrol.
-- Barlow Condensed menghubungkan judul dengan papan bengkel dan DM Sans menjaga label mudah dipindai. Jarak antara pengantar dan formulir memisahkan konteks dari tindakan; jarak mengecil di HP tanpa mengecilkan target sentuh. Tembaga menandai tombol utama dan fokus.
-- Ikon pintu, amplop, gembok, dan mata menunjukkan fungsi masing-masing. Label tetap terlihat setelah pengisian. Bantuan kata sandi membuka petunjuk menghubungi pengelola; tidak ada tombol penyedia akun yang belum terintegrasi.
+- Panel krem yang buram memisahkan formulir dari detail foto bengkel. Bayangan memisahkan panel dari foto, dan sudut panel lebih besar dari sudut kontrol.
+- Barlow Condensed menghubungkan judul dengan papan bengkel dan DM Sans menjaga label mudah dipindai. Jarak antara pengantar dan formulir memisahkan konteks dari tindakan; jarak mengecil di HP tanpa mengecilkan target sentuh. Walnut menandai tombol utama dan fokus.
+- Ikon pintu, pengguna, gembok, dan mata membedakan akses tim, username, kata sandi, dan pengaturan visibilitas sandi. Label tetap terlihat setelah pengisian. Bantuan kata sandi membuka petunjuk menghubungi pengelola; tidak ada tombol penyedia akun yang belum terintegrasi.
 - Foto tidak bergerak. Umpan balik proses masuk memakai teks, dan perubahan visual tombol hanya mengonfirmasi interaksi.
 
 ## Ruang kerja setelah masuk
 
-ENERGY 2 / RHYTHM 2 / MOTION 1. Kelompok navigasi mengikuti pekerjaan nyata: Operasional, Data Bengkel, dan Administrasi. Ikon stensil menghubungkan menu, judul, dan jenis rekaman. Rel Espresso memakai pola buka-tutup Ringkasan agar posisi ikon dan halaman tidak bergeser saat pengguna berpindah modul. Identitas akun tampil pada rel terbuka dan di Lainnya. Midnight dipakai untuk membaca daftar; Walnut membedakan formulir dan dialog yang mengubah data. Golden Beige menandai tindakan utama, bukan status. Garis antarbaris memudahkan pemindaian dan angka saldo tetap tabular. Di HP, nama rekaman memakai baris penuh sebelum status atau tindakan, tanpa mengubah urutan kerja.
+ENERGY 2 / RHYTHM 2 / MOTION 1. Kelompok navigasi mengikuti pekerjaan nyata: Operasional, Keuangan, Data Bengkel, dan Administrasi. Ikon stensil menghubungkan menu, judul, dan jenis rekaman. Rel dapat diperluas tanpa menggeser posisi ikon dan halaman. Rel espresso membingkai daftar dan dialog: panel krem di mode terang, panel cokelat kayu di mode gelap. Identitas akun tampil pada rel terbuka dan di Lainnya. Taupe menandai halaman aktif dengan teks espresso. Tombol utama memakai walnut di mode terang dan taupe terang di mode gelap agar mudah dikenali. Jurnal Pengeluaran, tabel, dan formulir menggunakan peran warna yang sama dengan Ringkasan. Garis antarbaris memudahkan pemindaian dan angka saldo tetap tabular. Di HP, nama rekaman memakai baris penuh sebelum status atau tindakan, tanpa mengubah urutan kerja.
 
 ## Showroom
 
-ENERGY 2 / RHYTHM 2 / MOTION 1. Kartu setara memudahkan perbandingan unit: foto berbingkai 4:3 di atas, tahun dan odometer sebelum nama, harga Golden Beige di bawah. Barlow Condensed memisahkan nama dan harga dari metadata DM Sans. Detail menaruh foto lebih lebar daripada spesifikasi di desktop, lalu menyusunnya vertikal di HP. Status selalu tertulis, dan unit contoh diberi tanda tersendiri. Ikon motor stensil yang sudah ada menandai ruang foto kosong, bukan menggantikan foto stok. Tidak ada animasi atau aset baru.
+ENERGY 2 / RHYTHM 2 / MOTION 1. Kartu setara memudahkan perbandingan unit: foto berbingkai 4:3 di atas, tahun dan odometer sebelum nama, harga dengan penekanan kontras krem di bawah. Barlow Condensed memisahkan nama dan harga dari metadata DM Sans. Detail menaruh foto lebih lebar daripada spesifikasi di desktop, lalu menyusunnya vertikal di HP. Status selalu tertulis. Katalog hanya memuat unit operasional; saat belum ada unit, tampilkan keadaan kosong dan tindakan tambah unit. Ikon motor stensil yang sudah ada menandai ruang foto kosong, bukan menggantikan foto stok. Tidak ada animasi atau aset baru.
 
 ## Akun Staf
 
-ENERGY 2 / RHYTHM 2 / MOTION 1. Daftar memakai satu panel bergaris seperti buku kerja bengkel. Nama dan email dikelompokkan di kiri agar Owner tahu akun mana yang dipilih; di HP identitas mendapat satu baris penuh agar email panjang tidak mendorong tombol. Barlow Condensed mempertahankan karakter judul bengkel, dengan DM Sans untuk data akun. Golden Beige menandai tindakan tambah dan simpan; sage dan merah hanya membantu membedakan status akses yang juga tertulis. Ikon perisai yang sudah ada menandai pengelolaan akses. Formulir memakai dialog standar untuk memisahkan perubahan akses dari daftar tanpa menambah animasi baru.
+ENERGY 2 / RHYTHM 2 / MOTION 1. Daftar memakai satu panel bergaris seperti buku kerja bengkel. Nama dan username dikelompokkan di kiri agar Owner atau Admin Staf tahu akun mana yang dipilih; di HP identitas mendapat satu baris penuh agar username panjang tidak mendorong tombol. Barlow Condensed mempertahankan karakter judul bengkel, dengan DM Sans untuk data akun. Aksen taupe menandai tindakan tambah dan simpan; warna status hanya mendukung label tertulis. Ikon perisai yang sudah ada menandai pengelolaan akses. Tombol Hapus memakai warna bahaya dan dialog konfirmasi berisi identitas serta konsekuensi. Hanya Owner melihat arsip dan tindakan pemulihan. Navigasi HP Admin Staf membagi lebar antara Akun Staf dan Lainnya. Formulir memakai dialog standar untuk memisahkan perubahan akses dari daftar tanpa menambah animasi baru.
 
 ## Motion yang punya pekerjaan
 

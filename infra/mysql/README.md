@@ -1,28 +1,43 @@
-# MySQL Garasi Hobby ? ERD aktif
+# MySQL lokal Garasi Hobby
 
-MySQL Community 8.4.13, 127.0.0.1:3307, TLS wajib. Terpisah dari XAMPP. Database aktif sesuai pilihan pengguna:
+MySQL Community 8.4.13 berjalan di `127.0.0.1:3307`, terpisah dari XAMPP. TLS wajib. Ada dua kelompok schema yang tidak saling menggantikan:
 
-- garasi_hobby_servis ? tepat 7 tabel.
-- garasi_hobby_showroom ? tepat 5 tabel.
+| Schema | Kegunaan | Cara kelola |
+| --- | --- | --- |
+| `garasi_hobby_pilot` | Database Laravel aktif: login, WO, stok, nota, Showroom | `pilot.py setup`; [backup dan pemulihan pilot](PILOT-RECOVERY.md) |
+| `garasi_hobby_pilot_test` | Data sintetis untuk pengujian | `test_pilot.py`, dengan akun, penyimpanan dan cache Laravel terpisah |
+| `garasi_hobby_servis` dan `garasi_hobby_showroom` | Acuan ERD/LRS (7 dan 5 tabel); bukan sumber data aplikasi | `manage.py migrate`, `verify.py`, dan viewer phpMyAdmin |
 
-Nama tabel, kolom, PK, FK dan UK mengikuti LRS di draw.io. Tidak ada journal migration atau tabel tambahan dalam kedua database. Model PRD 43 tabel sebelumnya diarsipkan dan tidak menjadi target perintah migrate.
+## Setup runtime
 
-Jalankan dari akar WebApp:
+Dari akar repo, dengan Python 3.11+, jalankan:
+
+```powershell
+python scripts/database/install_runtime.py
+python scripts/database/manage.py setup
+python scripts/database/pilot.py setup
+```
+
+`install_runtime.py` memeriksa hash arsip MySQL dan tanda tangan Oracle dengan GnuPG bawaan Git for Windows atau GnuPG pada PATH. Ekstraksi baru disiapkan di direktori sementara sebelum dipindahkan ke `.tools`. Jika direktori hasil ekstraksi lama tidak lengkap, pindahkan **direktori runtime `.tools` tersebut saja** ke tempat aman, lalu ulangi. Jangan menghapus direktori data `.local/mysql/data`.
+
+`manage.py setup` dapat diulang setelah persiapan akun/config terhenti, selama data, konfigurasi dan kredensial lokal masih utuh. Kredensial yang ada tidak dirotasi dan direktori data yang tidak kosong tidak diinisialisasi ulang. Jika MySQL gagal pada fase inisialisasi fisik, simpan direktori data untuk pemeriksaan; jangan menjalankan `--initialize` langsung atau memakai instance lain.
+
+`pilot.py` memakai PHP 8.3+ yang benar-benar lulus pemeriksaan modul (termasuk `gd`, `fileinfo`, `pdo_mysql`, `mbstring`, `openssl`, `curl`), baik portable, dari PATH, Laragon, atau `GARASI_PHP`. Setup/launcher menggunakan pengaturan runtime lokal terkelola, bukan override DB/cached config dari shell. Setup memeriksa koneksi Laravel, schema, akun, direktori data dan TLS sebelum migrasi. Akun SQL runtime mendapat izin per tabel, tanpa wildcard. `migrations` hanya SELECT dan `catalog_write_locks` hanya SELECT/UPDATE. Nota, audit, mutasi stok dan riwayat perintah tidak dapat diperbarui atau dihapus oleh akun tersebut. Saat ada tabel baru, perbarui `apps/api/database/runtime-grants.json` sesuai kebutuhan API sebelum setup. Laravel membandingkan hak runtime dengan daftar yang sama saat memeriksa `/ready`. Launcher lokal juga membatasi izin Windows pada `apps/api/storage` dan `apps/api/bootstrap/cache` ke operator, pemilik repo, administrator dan SYSTEM. Jalankan dari akun Windows pengelola yang sama, bukan folder bersama layanan lain. Migrasi memakai akun lain. Pengaturan `.env` lama tidak ditimpa.
+
+Sertifikat server lokal diperiksa ketika menyiapkan MySQL/pilot/viewer; sertifikat dengan waktu berlaku kurang dari 30 hari diganti dengan sertifikat SAN `localhost` dan `127.0.0.1` memakai CA dan server key yang sama. Sebelum CA kedaluwarsa jadwalkan rotasi terkoordinasi; script tidak mengganti CA kepercayaan secara diam-diam. Saat server berhenti, `manage.py start` memeriksa dan memperbarui sertifikat server sebelum membuka koneksi. Jika sertifikat terlanjur kedaluwarsa saat server masih berjalan dan koneksi admin tidak bisa dibuka, jadwalkan penghentian terkontrol dengan administrator untuk pemeliharaan offline. Jangan menurunkan verifikasi klien.
+
+## ERD dan viewer lokal
 
 ```powershell
 python scripts/database/manage.py start
 python scripts/database/manage.py status
-python scripts/database/erd_databases.py apply
+python scripts/database/manage.py migrate
 python scripts/database/verify.py
 python scripts/database/manage.py backup
 python scripts/database/phpmyadmin.py open
 python scripts/database/manage.py stop
 ```
 
-Setup mesin baru memakai install_runtime.py lalu manage.py setup sebelum apply. Apply menolak menimpa struktur berbeda dan tidak menghapus data aktif. phpMyAdmin memerlukan PHP dan phpMyAdmin portable terverifikasi yang disiapkan pada .tools; XAMPP lama tidak digunakan.
+Migrasi ERD mengikuti [dokumentasi ERD/LRS](../../docs/database/README.md); tidak menambahkan histori migrasi, seed, atau struktur model PRD lama. `manage.py backup` **hanya** mengekspor kedua schema ERD ke `.local/mysql/backups` sebagai SQL + SHA-256, tanpa enkripsi dan tanpa salinan luar lokasi. Untuk data pelanggan dan transaksi aplikasi gunakan alur [backup pilot terenkripsi](PILOT-RECOVERY.md), bukan perintah ERD.
 
-Koneksi backend privat: apps/api/.env.database.local, DB_DATABASE=garasi_hobby_servis dan DB_SHOWROOM_DATABASE=garasi_hobby_showroom. Frontend tidak menerima password SQL. Akun runtime gh_app terpisah dari admin dan migrasi; gh_viewer hanya membaca untuk phpMyAdmin. SQL accounts memerlukan TLS; local_infile OFF dan secure_file_priv NULL. File .local/.tools/.env diabaikan Git dan kredensial dibatasi ACL.
-
-Backup memakai akun readonly, disimpan privat di .local/mysql/backups, belum dienkripsi/off-device. Skema baru tidak memiliki trigger; backup menolak trigger tambahan yang belum direview. Tidak memasang service Windows, mengubah firewall, atau mendaftarkan backup terjadwal.
-
-[Dokumentasi database aktif](../../docs/database/README.md). Skema lama garasi_hobby dan backupnya tidak dihapus; viewer phpMyAdmin hanya memiliki akses ke dua database ERD.
+phpMyAdmin memerlukan paket portable terverifikasi di `.tools` dan ekstensi `mysqli` serta `sodium` di PHP lokal. Viewer hanya membaca kedua schema ERD dan tidak mempunyai akses ke pilot. Akun SQL tidak dikirim ke browser; token pembuka sekali pakai berlaku dua menit. Pengaturan ERD lokal `apps/api/.env.database.local` bukan pengaturan Laravel pilot. Tidak ada service Windows, firewall global, atau tugas terjadwal yang diubah otomatis.
