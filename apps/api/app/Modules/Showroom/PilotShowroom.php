@@ -20,6 +20,12 @@ class PilotShowroom
 {
     private const STATUSES = ['draft', 'available', 'reserved', 'sold', 'archived'];
     private const EDITABLE_STATUSES = ['draft', 'available', 'archived'];
+    // Manual owner notes: available can be reserved or sold; reserved can be released or sold.
+    private const STATUS_TRANSITIONS = [
+        'available' => ['reserved', 'sold'],
+        'reserved' => ['available', 'sold'],
+    ];
+    private const STATUS_ACTIONS = ['reserved' => 'reserve', 'available' => 'release', 'sold' => 'sell'];
     private const PHOTOS = [
         'front' => ['photo', 'photo_path', 'Foto depan'],
         'right' => ['photo_right', 'photo_right_path', 'Foto samping kanan'],
@@ -209,6 +215,48 @@ class PilotShowroom
         }
 
         return response()->json($this->serialize($saved), $previous ? 200 : 201);
+    }
+
+    public function status(Request $request, int $unit)
+    {
+        $this->requireOwner($request);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['available', 'reserved', 'sold'])],
+            'revision' => 'required|integer|min:1|max:4294967294',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'integer' => ':attribute harus berupa bilangan bulat.',
+            'in' => 'Pilihan :attribute tidak berlaku.',
+        ], [
+            'status' => 'Status', 'revision' => 'Revisi unit',
+        ]);
+        $previous = $this->find($unit);
+        abort_unless((int) $previous->revision === (int) $data['revision'], 409,
+            'Unit sudah diubah di perangkat lain. Tinjau versi terbaru sebelum menyimpan.');
+        $target = $data['status'];
+        $allowed = self::STATUS_TRANSITIONS[$previous->status] ?? [];
+        if (!in_array($target, $allowed, true)) {
+            abort(409, $previous->status === 'sold'
+                ? 'Unit sudah terjual. Status final dan tidak dapat diubah.'
+                : 'Status unit tidak dapat diubah ke status tersebut.');
+        }
+        $saved = DB::transaction(function () use ($request, $previous, $target) {
+            $changed = DB::table('showroom_units')->where('id', $previous->id)
+                ->where('revision', (int) $previous->revision)
+                ->update([
+                    'status' => $target,
+                    'revision' => (int) $previous->revision + 1,
+                    'updated_at' => now(),
+                ]);
+            abort_unless($changed === 1, 409, 'Unit sudah diubah di perangkat lain. Tinjau versi terbaru sebelum menyimpan.');
+            $row = $this->find($previous->id);
+            PilotAudit::record($request, self::STATUS_ACTIONS[$target], 'showroom', $row->id,
+                $this->auditState($previous), $this->auditState($row));
+
+            return $row;
+        }, 3);
+
+        return response()->json($this->serialize($saved));
     }
 
     public function photo(Request $request, int $unit, ?string $side = null)

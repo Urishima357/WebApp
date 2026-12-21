@@ -18,7 +18,7 @@ const labels: Record<string, string> = {
   "staff.delete": "Akun staf dihapus", "staff.restore": "Akun staf dipulihkan", "owner.disable": "Akses Owner dinonaktifkan",
   "account.create": "Akun dibuat", role: "Peran", is_active: "Aktif", archived: "Dihapus", status: "Status", revision: "Revisi",
   price: "Harga", quantity: "Jumlah", number: "Nomor", reason: "Alasan", attempts: "Percobaan", total: "Total",
-  catalog: "Data master", create: "Dibuat", update: "Diubah", cancel: "WO dibatalkan", reopen: "WO dibuka kembali",
+  catalog: "Data master", create: "Dibuat", update: "Diubah", reserve: "Motor direservasi", release: "Reservasi dilepas", sell: "Motor terjual", cancel: "WO dibatalkan", reopen: "WO dibuka kembali",
   estimate: "Estimasi disimpan", approval: "Keputusan pelanggan dicatat", photo: "Foto ditambahkan", issue: "Pemeriksaan dan pemakaian stok",
   return: "Barang dikembalikan", finish: "Pengerjaan selesai", pay: "Pelunasan dicatat", handover: "Motor diserahkan",
   "receipt.create": "Draf penerimaan dibuat", "receipt.update": "Draf penerimaan diubah", "receipt.cancel": "Draf penerimaan dibatalkan",

@@ -44,6 +44,7 @@ assert(!/Masuk demo|data contoh|akun demo/i.test(read("src/components/LoginLayou
 const showroom = read("src/features/ShowroomCatalog.tsx");
 assert(!/reference_photo|\/images\/showroom\/|Data contoh/.test(showroom));
 assert(showroom.includes("/pilot/api/showroom/") && showroom.includes("Belum ada unit showroom"));
+assert(showroom.includes("/status") && showroom.includes("Lepas reservasi") && showroom.includes("Tandai Terjual"));
 const demo = read("src/app/DemoApp.tsx");
 assert(demo.includes("document.startViewTransition"));
 assert(demo.includes('className="dashboard-layout"') && demo.includes('className="revenue-details"'));

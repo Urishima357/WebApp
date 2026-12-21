@@ -103,7 +103,7 @@ function UnitListing({ csrf, accountId, onExpired, filters, setFilters }: Catalo
     }
   }, [current, listing, filters, setFilters]);
 
-  return <Page title="Showroom" icon="motor" subtitle="Katalog internal motor dan harga jual. Penjualan tidak dicatat di sini."
+  return <Page title="Showroom" icon="motor" subtitle="Katalog internal motor dan harga jual. Status dicatat manual oleh Owner."
     action={<Button type="button" icon="plus" onClick={() => setEditor(true)}>Tambah unit</Button>}>
     <div className="panel showroom-toolbar">
       <Field label="Cari motor" type="search" value={filters.q} maxLength={100} autoComplete="off"
@@ -155,6 +155,9 @@ function UnitDetail({ csrf, accountId, onExpired, id }: CatalogProps & { id: str
   const [editor, setEditor] = useState<Detail>();
   const [side, setSide] = useState<Side>("front");
   const [note, setNote] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [sellOpen, setSellOpen] = useState(false);
+  const [busyStatus, setBusyStatus] = useState(false);
   const focusResults = useRef(false);
   const result = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -163,8 +166,40 @@ function UnitDetail({ csrf, accountId, onExpired, id }: CatalogProps & { id: str
     focusResults.current = false;
   }, [current]);
   const unit = current?.data;
+  async function changeStatus(target: "available" | "reserved" | "sold") {
+    if (!unit || busyStatus) return;
+    setBusyStatus(true);
+    setActionError("");
+    setNote("");
+    try {
+      const row = await request<Detail>(`showroom/${unit.id}/status`, "POST", csrf, { status: target, revision: unit.revision });
+      if (!row || row.id !== unit.id || !Number.isInteger(row.revision)) {
+        throw new RequestError("Respons status tidak lengkap. Muat ulang halaman untuk melihat status terbaru.", 200);
+      }
+      accept(row);
+      setSellOpen(false);
+      setNote(target === "reserved" ? "Unit ditandai Dipesan."
+        : target === "sold" ? "Unit ditandai Terjual." : "Reservasi dilepas. Unit kembali Tersedia.");
+    } catch (problem) {
+      if (problem instanceof SessionExpired) { onExpired(); return; }
+      if (problem instanceof RequestError && problem.status === 409) retry();
+      const message = problem instanceof Error ? problem.message : "Status belum dapat diubah.";
+      setActionError(message);
+      throw problem instanceof Error ? problem : new RequestError(message, 0);
+    } finally {
+      setBusyStatus(false);
+    }
+  }
   return <Page title={unit ? unitName(unit) : "Showroom"} icon="motor" back="/showroom" subtitle="Detail unit showroom"
-    action={unit && !locked(unit) && <Button type="button" variant="secondary" icon="edit" onClick={() => setEditor(unit)}>Edit unit</Button>}>
+    action={unit && <>
+      {unit.status === "available" && <Button type="button" variant="secondary" disabled={busyStatus}
+        onClick={() => { void changeStatus("reserved").catch(() => undefined); }}>Reservasi</Button>}
+      {unit.status === "reserved" && <Button type="button" variant="secondary" disabled={busyStatus}
+        onClick={() => { void changeStatus("available").catch(() => undefined); }}>Lepas reservasi</Button>}
+      {(unit.status === "available" || unit.status === "reserved") && <Button type="button" disabled={busyStatus}
+        onClick={() => { setActionError(""); setSellOpen(true); }}>Terjual</Button>}
+      {!locked(unit) && <Button type="button" variant="secondary" icon="edit" onClick={() => setEditor(unit)}>Edit unit</Button>}
+    </>}>
     <div className="showroom-detail-result" ref={result} tabIndex={-1}>
       {!current ? <Panel><p role="status">Memuat detail motor…</p></Panel> : current.missing ?
         <Panel title="Detail unit"><Empty title="Unit tidak ditemukan" action={<LinkButton to="/showroom" secondary>Kembali ke showroom</LinkButton>} /></Panel> :
@@ -172,6 +207,7 @@ function UnitDetail({ csrf, accountId, onExpired, id }: CatalogProps & { id: str
           <Button type="button" variant="secondary" onClick={() => { focusResults.current = true; retry(); }}>Coba lagi</Button>
         </Panel> : unit && <>
         {note && <p className="notice success" role="status">{note}</p>}
+        {actionError && <p className="notice error" role="alert">{actionError}</p>}
         <div className="showroom-detail">
           <div className="showroom-detail-media">
             <UnitPhoto key={`${unit.revision}/${side}`} unit={unit} side={side} priority allowRetry />
@@ -183,7 +219,8 @@ function UnitDetail({ csrf, accountId, onExpired, id }: CatalogProps & { id: str
           </div>
           <Panel title="Spesifikasi unit">
             <div className="showroom-detail-price"><strong>{money(unit.price)}</strong><Badge>{statusLabels[unit.status]}</Badge></div>
-            {locked(unit) && <p className="showroom-detail-note">Status ini tercatat sebelumnya dan tidak dapat diubah dari katalog.</p>}
+            {unit.status === "reserved" && <p className="showroom-detail-note">Unit sedang dipesan. Pilih Terjual untuk menandai unit terjual atau Lepas reservasi untuk mengembalikan ke Tersedia.</p>}
+            {unit.status === "sold" && <p className="showroom-detail-note">Unit sudah terjual. Status final dan tidak dapat diubah.</p>}
             {unit.status === "available" && angles.some((angle) => !canLoadPhoto(unit, angle)) &&
               <p className="showroom-detail-note">Unit lama belum punya tiga sudut foto. Lengkapi foto sebelum menyimpan perubahan dengan status Tersedia.</p>}
             <dl className="showroom-specs">
@@ -201,6 +238,10 @@ function UnitDetail({ csrf, accountId, onExpired, id }: CatalogProps & { id: str
     </div>
     {editor && <UnitEditor unit={editor} csrf={csrf} accountId={accountId} onClose={() => setEditor(undefined)}
       onSaved={(row) => { accept(row); setNote("Perubahan unit disimpan."); }} />}
+    {sellOpen && unit && <FormModal title="Tandai motor terjual?" danger submit="Tandai Terjual"
+      onClose={() => { if (!busyStatus) setSellOpen(false); }} onSubmit={() => changeStatus("sold")}>
+      <p><strong>{unitName(unit)}</strong>{unit.inventory_code ? ` (${unit.inventory_code})` : ""} akan ditandai <strong>Terjual</strong>. Status ini final dan tidak dapat dibatalkan.</p>
+    </FormModal>}
   </Page>;
 }
 
@@ -395,7 +436,7 @@ function UnitEditor({ unit, csrf, accountId, onClose, onSaved }: { unit?: Detail
       <Field label="Harga jual (Rp)" name="price" type="number" required min={1} max={2000000000} value={values.price} onChange={(event) => change("price", event.target.value)} />
     </div>
     <Select label="Status" name="status" value={values.status} onChange={(value) => change("status", value)}
-      hint="Status Dipesan dan Terjual tidak dapat ditetapkan dari katalog.">
+      hint="Status Dipesan dan Terjual diatur lewat tombol di halaman detail unit.">
       {catalogStatuses.map((value) => <option key={value} value={value}>{statusLabels[value]}</option>)}
     </Select>
     <TextArea label="Catatan kondisi" name="condition_notes" required maxLength={3000} rows={3}

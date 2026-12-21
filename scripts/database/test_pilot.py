@@ -423,7 +423,27 @@ def verify_showroom(owner, staff, warehouse, guest, tag, php):
     card = matches['data'][0]
     assert card['has_photo'] and 'condition_notes' not in card and not any(key.endswith('_path') for key in card)
     assert all(v['model'] != unit['model'] for v in owner.request('catalog')['vehicles'])
-    print('PASS showroom: rollback unggah, replay, revisi, pencarian, dan tiga foto privat terdekode.')
+
+    staff.request(target + '/status', {'status': 'sold', 'revision': changed['revision']}, status=403)
+    guest.request(target + '/status', {'status': 'sold', 'revision': changed['revision']}, status=401)
+    owner.request(target + '/status', {'status': 'sold'}, status=422)
+    owner.request(target + '/status', {'status': 'draft', 'revision': changed['revision']}, status=422)
+    owner.request(target + '/status', {'status': 'sold', 'revision': changed['revision'] + 99}, status=409)
+    reserved = owner.request(target + '/status', {'status': 'reserved', 'revision': changed['revision']}, status=200)
+    assert reserved['status'] == 'reserved' and reserved['revision'] == changed['revision'] + 1
+    owner.request(target + '/status', {'status': 'reserved', 'revision': reserved['revision']}, status=409)
+    released = owner.request(target + '/status', {'status': 'available', 'revision': reserved['revision']}, status=200)
+    assert released['status'] == 'available' and released['revision'] == reserved['revision'] + 1
+    reserved = owner.request(target + '/status', {'status': 'reserved', 'revision': released['revision']}, status=200)
+    sold = owner.request(target + '/status', {'status': 'sold', 'revision': reserved['revision']}, status=200)
+    assert sold['status'] == 'sold' and sold['revision'] == reserved['revision'] + 1
+    owner.request(target + '/status', {'status': 'available', 'revision': sold['revision']}, status=409)
+    owner.request(target + '/status', {'status': 'sold', 'revision': sold['revision']}, status=409)
+    owner.request(target, dict(unit, status='available', revision=sold['revision']), status=409)
+    events = owner.request('audit?module=showroom&per_page=100')
+    actions = [event['action'] for event in events['data'] if event['object_id'] == str(row['id'])]
+    assert {'create', 'update', 'reserve', 'release', 'sell'} <= set(actions), actions
+    print('PASS showroom: rollback unggah, replay, revisi, pencarian, status manual, dan tiga foto privat terdekode.')
 
 
 def catalog_fixtures(owner, staff, warehouse, part, service, tag):

@@ -39,6 +39,7 @@ Route::prefix('pilot/api')->middleware([CheckPilotSession::class, 'cache.headers
         Route::post('showroom', [PilotShowroom::class, 'save']);
         Route::get('showroom/{unit}', [PilotShowroom::class, 'show'])->whereNumber('unit');
         Route::post('showroom/{unit}', [PilotShowroom::class, 'save'])->whereNumber('unit');
+        Route::post('showroom/{unit}/status', [PilotShowroom::class, 'status'])->whereNumber('unit');
         Route::get('showroom/{unit}/photo/{side?}', [PilotShowroom::class, 'photo'])->whereNumber('unit')->whereIn('side', ['front', 'right', 'left']);
         Route::get('catalog', [PilotCatalog::class, 'index']);
         Route::post('customers', [PilotCatalog::class, 'customer']);
