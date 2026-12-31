@@ -4,11 +4,19 @@ use App\Modules\Customer\PilotBookings;
 use App\Modules\Customer\PilotCustomerAccounts;
 use App\Modules\Customer\PilotCustomerAuth;
 use App\Modules\Customer\PilotCustomerVehicles;
+use App\Modules\Customer\PilotContactSettings;
 use App\Modules\Customer\PilotCustomerWorkOrders;
+use App\Modules\Customer\PilotShowroomCatalog;
 use Illuminate\Support\Facades\Route;
 
 Route::post('register', [PilotCustomerAccounts::class, 'register']);
 Route::post('login', [PilotCustomerAccounts::class, 'login']);
+Route::get('contact', [PilotContactSettings::class, 'contact']);
+Route::get('showroom', [PilotShowroomCatalog::class, 'index']);
+Route::get('showroom/{unit}', [PilotShowroomCatalog::class, 'show'])->whereNumber('unit');
+Route::get('showroom/{unit}/photo/{side?}', [PilotShowroomCatalog::class, 'photo'])
+    ->whereNumber('unit')
+    ->whereIn('side', ['front', 'right', 'left']);
 
 Route::middleware(PilotCustomerAuth::class)->group(function () {
     Route::delete('logout', [PilotCustomerAccounts::class, 'logout']);

@@ -23,5 +23,6 @@
     "customer_accounts": ["SELECT", "INSERT", "UPDATE"],
     "customer_tokens": ["SELECT", "INSERT", "UPDATE"],
     "booking_settings": ["SELECT", "INSERT", "UPDATE"],
-    "bookings": ["SELECT", "INSERT", "UPDATE"]
+    "bookings": ["SELECT", "INSERT", "UPDATE"],
+    "contact_settings": ["SELECT", "INSERT", "UPDATE"]
 }

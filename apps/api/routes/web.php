@@ -2,6 +2,7 @@
 
 use App\Modules\Audit\PilotAudit;
 use App\Modules\Customer\PilotBookingSettings;
+use App\Modules\Customer\PilotContactSettings;
 use App\Modules\Finance\PilotExpenses;
 use App\Modules\Identity\CheckPilotSession;
 use App\Support\PilotReadiness;
@@ -33,6 +34,8 @@ Route::prefix('pilot/api')->middleware([CheckPilotSession::class, 'cache.headers
         Route::post('staff-accounts/{staff}/restore', [PilotStaffAccounts::class, 'restore'])->whereNumber('staff');
         Route::get('booking-settings', [PilotBookingSettings::class, 'show']);
         Route::patch('booking-settings', [PilotBookingSettings::class, 'update']);
+        Route::get('contact-settings', [PilotContactSettings::class, 'show']);
+        Route::patch('contact-settings', [PilotContactSettings::class, 'update']);
         Route::get('summary', PilotSummary::class);
         Route::get('expenses', [PilotExpenses::class, 'index']);
         Route::post('expenses', [PilotExpenses::class, 'store']);
