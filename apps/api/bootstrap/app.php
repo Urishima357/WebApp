@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 
 $base = dirname(__DIR__);
 $app = Application::configure(basePath: $base)
-    ->withRouting(web: $base.'/routes/web.php', commands: $base.'/routes/console.php', health: '/up')
+    ->withRouting(web: $base.'/routes/web.php', api: $base.'/routes/customer_api.php', apiPrefix: 'pilot/api/customer', commands: $base.'/routes/console.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(PilotHttp::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, CheckPilotSession::class);

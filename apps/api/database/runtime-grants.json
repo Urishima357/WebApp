@@ -8,8 +8,8 @@
     "receipts": ["SELECT", "INSERT", "UPDATE"],
     "receipt_lines": ["SELECT", "INSERT", "UPDATE"],
     "showroom_units": ["SELECT", "INSERT", "UPDATE"],
-    "customers": ["SELECT", "INSERT"],
-    "vehicles": ["SELECT", "INSERT"],
+    "customers": ["SELECT", "INSERT", "UPDATE"],
+    "vehicles": ["SELECT", "INSERT", "UPDATE", "DELETE"],
     "suppliers": ["SELECT", "INSERT"],
     "work_lines": ["SELECT", "INSERT"],
     "approvals": ["SELECT", "INSERT"],
@@ -19,5 +19,9 @@
     "expenses": ["SELECT", "INSERT", "UPDATE"],
     "audit_events": ["SELECT", "INSERT"],
     "work_commands": ["SELECT", "INSERT"],
-    "work_transfer_references": ["SELECT", "INSERT"]
+    "work_transfer_references": ["SELECT", "INSERT"],
+    "customer_accounts": ["SELECT", "INSERT", "UPDATE"],
+    "customer_tokens": ["SELECT", "INSERT", "UPDATE"],
+    "booking_settings": ["SELECT", "INSERT", "UPDATE"],
+    "bookings": ["SELECT", "INSERT", "UPDATE"]
 }
