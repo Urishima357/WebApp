@@ -19,8 +19,8 @@
 
 ## Belum beres
 
-- **Sinkron PRD §8.2** (T-05/T-06) — dokumen alur booking dari app belum masuk PRD.
-- **Commit/push WebApp lokal** — perubahan `config/database.php`, halaman Bengkel booking, migrasi baru.
+- **Sinkron PRD §8.2** (T-05/T-06) — **dilewati (skip)** atas permintaan user.
+- ~~**Commit/push WebApp lokal**~~ — **✅ selesai 2 Jan 2027, commit `b5cb8b2` ke `origin/master`.**
 - **Deploy hosting InfinityFree** — menunggu folder WebApp + kredensial FTP/VistaPanel.
 
 ## Catatan teknis
