@@ -19,7 +19,7 @@ return new class extends Migration
         $now = now();
         DB::table('contact_settings')->insert([
             'id' => 1,
-            'whatsapp_number' => null,
+            'whatsapp_number' => '6281316893588',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
