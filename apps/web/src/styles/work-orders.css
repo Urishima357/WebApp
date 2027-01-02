@@ -1,5 +1,9 @@
 /* The shared shelf keeps the WO list scannable, while each form owns one decision. */
 .wo-frame .panel { min-width: 0; overflow-wrap: anywhere; }
+.wo-bookings { margin-top: 16px; }
+.wo-booking-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.wo-booking-actions .button { margin: 0; }
+.wo-booking-actions .wo-hint { flex-basis: 100%; text-align: end; }
 .wo-form .button, .wo-frame .ops-print-card .button { max-width: 100%; }
 .wo-frame .field > label, .wo-check > label { line-height: 1.45; }
 .wo-frame .field :is(input, select, textarea) { max-width: 100%; }

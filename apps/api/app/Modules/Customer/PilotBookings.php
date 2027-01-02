@@ -2,6 +2,7 @@
 
 namespace App\Modules\Customer;
 
+use App\Modules\Workshop\PilotCatalog;
 use App\Support\PilotNumbers;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +28,45 @@ class PilotBookings
         ]);
     }
 
+    public function staffIndex(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->canWork(), 403);
+        $data = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
+        $query = DB::table('bookings')
+            ->leftJoin('customer_accounts', 'customer_accounts.id', '=', 'bookings.customer_account_id')
+            ->orderBy('bookings.slot_date')
+            ->orderBy('bookings.slot_time')
+            ->orderBy('bookings.id')
+            ->limit(50);
+        if (($data['date'] ?? null) !== null) {
+            $query->where('bookings.slot_date', $data['date']);
+        } else {
+            // Default panel "Booking masuk": hanya reservasi aktif yang jadwalnya belum lewat.
+            $now = now();
+            $query->where('bookings.status', 'booked')
+                ->where(function ($upcoming) use ($now) {
+                    $upcoming->where('bookings.slot_date', '>', $now->toDateString())
+                        ->orWhere(function ($today) use ($now) {
+                            $today->where('bookings.slot_date', $now->toDateString())
+                                ->where('bookings.slot_time', '>', $now->format('H:i:s'));
+                        });
+                });
+        }
+        $rows = $query->get([
+            'bookings.*',
+            'customer_accounts.name as customer_name',
+            'customer_accounts.phone as customer_phone',
+        ]);
+
+        return response()->json([
+            'data' => $rows->map(fn ($row) => [
+                ...$this->present($row),
+                'customer_name' => $row->customer_name,
+                'customer_phone' => $row->customer_phone,
+            ])->all(),
+        ]);
+    }
+
     public function show(Request $request, int $booking): JsonResponse
     {
         $row = DB::table('bookings')
@@ -43,8 +83,9 @@ class PilotBookings
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'time' => ['required', 'date_format:H:i'],
-            'plate' => ['required', 'string', 'max:20'],
-            'vehicle_model' => ['required', 'string', 'max:120'],
+            'vehicle_id' => ['nullable', 'integer', 'min:1'],
+            'plate' => ['required_without:vehicle_id', 'nullable', 'string', 'max:20'],
+            'vehicle_model' => ['required_without:vehicle_id', 'nullable', 'string', 'max:120'],
             'vehicle_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'complaint' => ['required', 'string', 'max:1000'],
         ], [
@@ -52,8 +93,9 @@ class PilotBookings
             'date.date_format' => 'Format tanggal harus YYYY-MM-DD.',
             'time.required' => 'Jam wajib dipilih.',
             'time.date_format' => 'Format jam harus HH:MM.',
-            'plate.required' => 'Nomor plat wajib diisi.',
-            'vehicle_model.required' => 'Merek/tipe motor wajib diisi.',
+            'vehicle_id.integer' => 'Motor tidak valid.',
+            'plate.required_without' => 'Pilih motor dari Garasi Saya.',
+            'vehicle_model.required_without' => 'Pilih motor dari Garasi Saya.',
             'complaint.required' => 'Keluhan wajib diisi.',
         ]);
 
@@ -62,22 +104,37 @@ class PilotBookings
         if ($date < now()->toDateString()) {
             throw ValidationException::withMessages(['date' => 'Tanggal sudah lewat.']);
         }
-        $plate = strtoupper(trim($data['plate']));
-        $model = trim($data['vehicle_model']);
         $complaint = trim($data['complaint']);
-        if ($plate === '') {
-            throw ValidationException::withMessages(['plate' => 'Nomor plat wajib diisi.']);
-        }
-        if ($model === '') {
-            throw ValidationException::withMessages(['vehicle_model' => 'Merek/tipe motor wajib diisi.']);
-        }
         if ($complaint === '') {
             throw ValidationException::withMessages(['complaint' => 'Keluhan wajib diisi.']);
         }
+        $requestedVehicleId = isset($data['vehicle_id']) ? (int) $data['vehicle_id'] : null;
+        $legacyPlate = isset($data['plate']) ? mb_strtoupper(trim((string) $data['plate']), 'UTF-8') : '';
 
-        $customerId = (int) $request->user()->id;
+        $accountId = (int) $request->user()->id;
         try {
-            $id = DB::transaction(function () use ($date, $time, $plate, $model, $complaint, $data, $customerId) {
+            $id = DB::transaction(function () use ($date, $time, $complaint, $requestedVehicleId, $legacyPlate, $accountId) {
+                $linkedCustomerId = PilotCustomerLink::ensureCustomerId($accountId);
+                if ($requestedVehicleId !== null) {
+                    $vehicle = DB::table('vehicles')
+                        ->where('id', $requestedVehicleId)
+                        ->where('customer_id', $linkedCustomerId)
+                        ->first();
+                    if (!$vehicle) {
+                        throw ValidationException::withMessages(['vehicle_id' => 'Motor tidak ditemukan di Garasi Saya.']);
+                    }
+                } else {
+                    // Kompatibilitas app lama: cocokkan plat ke motor milik akun.
+                    $plateKey = $legacyPlate === '' ? null : PilotCatalog::plateKey($legacyPlate);
+                    $vehicle = $plateKey === null ? null : DB::table('vehicles')
+                        ->where('customer_id', $linkedCustomerId)
+                        ->where('plate_key', $plateKey)
+                        ->first();
+                    if (!$vehicle) {
+                        throw ValidationException::withMessages(['vehicle_id' => 'Pilih motor dari Garasi Saya untuk reservasi ini.']);
+                    }
+                }
+
                 $settings = DB::table('booking_settings')->where('id', 1)->lockForUpdate()->first();
                 $open = $this->minutes(substr((string) $settings->open_time, 0, 5));
                 $close = $this->minutes(substr((string) $settings->close_time, 0, 5));
@@ -97,10 +154,10 @@ class PilotBookings
 
                 $slotTime = $time.':00';
                 $duplicate = DB::table('bookings')
-                    ->where('customer_account_id', $customerId)
+                    ->where('customer_account_id', $accountId)
                     ->where('slot_date', $date)
                     ->where('slot_time', $slotTime)
-                    ->where('status', '!=', 'cancelled')
+                    ->whereIn('status', ['booked', 'arrived'])
                     ->exists();
                 if ($duplicate) {
                     throw ValidationException::withMessages(['time' => 'Kamu sudah punya reservasi di slot ini.']);
@@ -109,7 +166,7 @@ class PilotBookings
                 $used = DB::table('bookings')
                     ->where('slot_date', $date)
                     ->where('slot_time', $slotTime)
-                    ->where('status', '!=', 'cancelled')
+                    ->whereIn('status', ['booked', 'arrived'])
                     ->count();
                 if ($used >= $quota) {
                     throw ValidationException::withMessages(['time' => 'Slot ini sudah penuh. Pilih jam lain.']);
@@ -120,13 +177,14 @@ class PilotBookings
                 return DB::table('bookings')->insertGetId([
                     'booking_number' => $number,
                     'queue_number' => $queueNumber,
-                    'customer_account_id' => $customerId,
+                    'customer_account_id' => $accountId,
+                    'vehicle_id' => $vehicle->id,
                     'slot_date' => $date,
                     'slot_time' => $slotTime,
                     'status' => 'booked',
-                    'plate' => $plate,
-                    'vehicle_model' => $model,
-                    'vehicle_year' => $data['vehicle_year'] ?? null,
+                    'plate' => $vehicle->plate,
+                    'vehicle_model' => $vehicle->model,
+                    'vehicle_year' => $vehicle->year === null ? null : (int) $vehicle->year,
                     'complaint' => $complaint,
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -158,6 +216,9 @@ class PilotBookings
             }
             if ($row->status === 'cancelled') {
                 throw ValidationException::withMessages(['booking' => 'Reservasi ini sudah dibatalkan.']);
+            }
+            if ($row->status !== 'booked') {
+                throw ValidationException::withMessages(['booking' => 'Reservasi sudah ditangani bengkel dan tidak dapat dibatalkan.']);
             }
             $slotStart = Carbon::createFromFormat('Y-m-d H:i', substr((string) $row->slot_date, 0, 10).' '.substr((string) $row->slot_time, 0, 5));
             if ($slotStart->lessThanOrEqualTo(now())) {
@@ -202,7 +263,7 @@ class PilotBookings
 
         $used = DB::table('bookings')
             ->where('slot_date', $date)
-            ->where('status', '!=', 'cancelled')
+            ->whereIn('status', ['booked', 'arrived'])
             ->selectRaw('slot_time, COUNT(*) as used')
             ->groupBy('slot_time')
             ->pluck('used', 'slot_time')
@@ -250,13 +311,18 @@ class PilotBookings
         $slotStart = Carbon::createFromFormat('Y-m-d H:i', $date.' '.$time);
 
         $queueNumber = $row->queue_number === null ? null : (int) $row->queue_number;
+        $status = $row->status;
+        if ($status === 'booked' && $slotStart->lessThanOrEqualTo(now())) {
+            $status = 'expired';
+        }
 
         return [
             'id' => (int) $row->id,
             'booking_number' => $row->booking_number,
             'queue_number' => $queueNumber,
             'queue_code' => $queueNumber === null ? null : sprintf('A-%03d', $queueNumber),
-            'status' => $row->status,
+            'status' => $status,
+            'vehicle_id' => ($row->vehicle_id ?? null) === null ? null : (int) $row->vehicle_id,
             'slot_date' => $date,
             'slot_time' => $time,
             'plate' => $row->plate,
@@ -265,6 +331,7 @@ class PilotBookings
             'complaint' => $row->complaint,
             'cancel_reason' => $row->cancel_reason,
             'cancelled_at' => $row->cancelled_at === null ? null : Carbon::parse($row->cancelled_at)->toIso8601String(),
+            'arrived_at' => ($row->arrived_at ?? null) === null ? null : Carbon::parse($row->arrived_at)->toIso8601String(),
             'can_cancel' => $row->status === 'booked' && $slotStart->greaterThan(now()),
             'created_at' => $row->created_at === null ? null : Carbon::parse($row->created_at)->toIso8601String(),
         ];

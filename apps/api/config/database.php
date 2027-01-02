@@ -49,7 +49,7 @@ return [
             'username' => env('DB_USERNAME', 'gh_pilot_app'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => 'utf8mb4',
-            'collation' => 'utf8mb4_0900_ai_ci',
+            'collation' => env('DB_COLLATION', 'utf8mb4_0900_ai_ci'),
             'strict' => true,
             'engine' => 'InnoDB',
             'mask_bindings_in_exception_messages' => true,

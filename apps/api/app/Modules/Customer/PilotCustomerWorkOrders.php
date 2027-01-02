@@ -31,6 +31,7 @@ class PilotCustomerWorkOrders
     {
         return DB::table('work_orders as w')
             ->join('vehicles as v', 'v.id', '=', 'w.vehicle_id')
+            ->leftJoin('bookings as bk', 'bk.id', '=', 'w.booking_id')
             ->where('v.customer_id', $customerId);
     }
 
@@ -44,6 +45,7 @@ class PilotCustomerWorkOrders
                 'w.handed_over_at', 'w.cancelled_at', 'w.cancel_reason',
                 'w.estimate_adjustment_required',
                 'v.plate', 'v.model', 'v.year as vehicle_year',
+                'bk.booking_number', 'bk.queue_number',
             ]);
     }
 
@@ -59,7 +61,8 @@ class PilotCustomerWorkOrders
             ->limit(100)
             ->get([
                 'w.id', 'w.number', 'w.status', 'w.version', 'w.complaint', 'w.opened_at',
-                'w.handed_over_at', 'w.cancelled_at', 'w.estimate_adjustment_required',
+                'w.handed_over_at', 'w.cancelled_at', 'w.cancel_reason', 'w.estimate_adjustment_required',
+                'bk.booking_number', 'bk.queue_number',
                 'a.decision as approval_decision', 'a.total as approval_total',
                 'v.plate', 'v.model', 'v.year as vehicle_year',
             ]);
@@ -197,6 +200,10 @@ class PilotCustomerWorkOrders
             [$code, $label] = ['rejected', 'Estimasi Ditolak'];
         }
 
+        $bookingNumber = $row->booking_number ?? null;
+        $queueNumber = $row->queue_number ?? null;
+        $queueCode = $queueNumber === null ? null : sprintf('A-%03d', (int) $queueNumber);
+
         return [
             'id' => (int) $row->id,
             'number' => $row->number,
@@ -213,6 +220,8 @@ class PilotCustomerWorkOrders
             'handed_over_at' => $this->iso($row->handed_over_at),
             'cancelled_at' => $this->iso($row->cancelled_at),
             'cancel_reason' => $row->cancel_reason,
+            'booking_number' => $bookingNumber,
+            'queue_code' => $queueCode,
         ];
     }
 

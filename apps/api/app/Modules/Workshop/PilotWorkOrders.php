@@ -23,6 +23,7 @@ class PilotWorkOrders
         'work_orders.id', 'work_orders.number', 'work_orders.status', 'work_orders.version', 'work_orders.revision',
         'work_orders.estimate_adjustment_required', 'work_orders.complaint', 'work_orders.inspection', 'work_orders.mechanic',
         'work_orders.opened_at', 'work_orders.cancel_reason', 'work_orders.cancelled_at', 'work_orders.handed_over_at',
+        'work_orders.booking_id', 'linked_booking.booking_number', 'linked_booking.queue_number',
         'vehicles.model', 'vehicles.plate', 'customers.name as customer', 'current_approval.decision as approval_decision',
     ];
 
@@ -57,12 +58,15 @@ class PilotWorkOrders
         }
         if (isset($data['page'])) {
             // The workbench needs labels, not complaints, cancellation reasons or inspection notes.
-            return DB::transaction(fn () => PilotPage::get($query, [
+            $result = DB::transaction(fn () => PilotPage::get($query, [
                 'work_orders.id', 'work_orders.number', 'work_orders.status', 'work_orders.revision', 'work_orders.version',
+                'linked_booking.queue_number',
                 'vehicles.model', 'vehicles.plate', 'customers.name as customer', 'current_approval.decision as approval_decision',
             ], (int) $data['page'], (int) ($data['per_page'] ?? 20)));
+            $result['data'] = array_map(fn ($row) => $this->withQueueCode($row), $result['data']);
+            return $result;
         }
-        return $query->limit(100)->get(self::COLUMNS);
+        return $query->limit(100)->get(self::COLUMNS)->map(fn ($row) => $this->withQueueCode($row));
     }
 
     public function store(Request $request)
@@ -107,6 +111,66 @@ class PilotWorkOrders
         return response()->json(['id' => $id], 201);
     }
 
+    public function storeFromBooking(Request $request, int $booking)
+    {
+        abort_unless($request->user()->canWork(), 403);
+        $data = $request->validate(['request_id' => 'required|uuid']);
+        $data['request_id'] = strtolower($data['request_id']);
+        $actor = (int) $request->user()->id;
+        try {
+            $id = DB::transaction(function () use ($booking, $data, $actor, $request) {
+                $source = DB::table('bookings')->where('id', $booking)->lockForUpdate()->first();
+                abort_unless($source, 404, 'Booking tidak ditemukan.');
+                $existing = DB::table('work_orders')->where('booking_id', $booking)->first(['id']);
+                if ($existing) {
+                    return (int) $existing->id;
+                }
+                if ($source->status === 'cancelled') {
+                    abort(409, 'Booking sudah dibatalkan.');
+                }
+                if ($source->status !== 'booked') {
+                    abort(409, 'Booking tidak aktif.');
+                }
+                if ($source->vehicle_id === null) {
+                    throw ValidationException::withMessages([
+                        'booking' => 'Motor booking belum tertaut ke pelanggan. Daftarkan motor di menu Pelanggan lalu buat WO manual.',
+                    ]);
+                }
+                $vehicle = DB::table('vehicles')->where('id', $source->vehicle_id)->first(['id']);
+                abort_if(!$vehicle, 409, 'Motor booking sudah tidak tersedia.');
+                $now = now();
+                $number = PilotNumbers::next('WO', $now);
+                $id = DB::table('work_orders')->insertGetId([
+                    'request_id' => $data['request_id'],
+                    'number' => $number,
+                    'booking_id' => $booking,
+                    'vehicle_id' => $vehicle->id,
+                    'opened_by' => $actor,
+                    'status' => 'Inspeksi',
+                    'complaint' => $source->complaint,
+                    'opened_at' => $now,
+                ]);
+                DB::table('bookings')->where('id', $booking)->update([
+                    'status' => 'arrived',
+                    'arrived_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                PilotAudit::record($request, 'create', 'workshop', $id, [], [
+                    'number' => $number, 'status' => 'Inspeksi', 'version' => 0, 'revision' => 1,
+                    'booking_number' => $source->booking_number,
+                ]);
+                return $id;
+            }, 3);
+        } catch (UniqueConstraintViolationException $error) {
+            $existing = DB::table('work_orders')->where('booking_id', $booking)->first(['id']);
+            if (!$existing) {
+                throw $error;
+            }
+            $id = (int) $existing->id;
+        }
+        return response()->json(['id' => $id], 201);
+    }
+
     public function show(Request $request, int $work)
     {
         abort_unless($request->user()->canWork(), 403);
@@ -115,6 +179,7 @@ class PilotWorkOrders
             abort_unless(DB::table('work_orders')->where('id', $work)->sharedLock()->first(['id']), 404);
             $record = $this->workQuery()->where('work_orders.id', $work)->first(self::COLUMNS);
             abort_unless($record, 404);
+            $record = $this->withQueueCode($record);
             $lines = $this->lines($record);
             $issued = $this->issued($work);
             $names = $lines->pluck('name', 'catalog_id');
@@ -479,6 +544,7 @@ class PilotWorkOrders
         return DB::table('work_orders')
             ->join('vehicles', 'vehicles.id', '=', 'work_orders.vehicle_id')
             ->join('customers', 'customers.id', '=', 'vehicles.customer_id')
+            ->leftJoin('bookings as linked_booking', 'linked_booking.id', '=', 'work_orders.booking_id')
             ->leftJoin('approvals as current_approval', function ($join) {
                 $join->on('current_approval.work_order_id', '=', 'work_orders.id')->on('current_approval.version', '=', 'work_orders.version');
             });
@@ -541,6 +607,15 @@ class PilotWorkOrders
     {
         return ['number' => $record->number, 'status' => $record->status, 'version' => (int) $record->version,
             'revision' => (int) $record->revision, 'estimate_adjustment_required' => (bool) $record->estimate_adjustment_required];
+    }
+
+    private function withQueueCode(object $row): object
+    {
+        $queue = $row->queue_number ?? null;
+        $row->queue_code = $queue === null ? null : sprintf('A-%03d', (int) $queue);
+        unset($row->queue_number);
+
+        return $row;
     }
 
     private function auditLines(Collection $lines): array

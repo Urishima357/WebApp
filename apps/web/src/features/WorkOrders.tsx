@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { Badge, Button, Empty, Field, Icon, LinkButton, Modal, Page, Panel, Select, TextArea, go, useDraftGuard } from "../components/ui.tsx";
-import { useCommandKey } from "../lib/commands.ts";
+import { commandId, useCommandKey } from "../lib/commands.ts";
 import { money } from "../lib/domain.ts";
 import { RequestError, SessionExpired, request } from "./Operations.tsx";
 import type { Account } from "./Operations.tsx";
@@ -13,12 +13,24 @@ const photoKinds = { umum: "Gambaran umum", masalah: "Bagian bermasalah" };
 const maxPayment = 50_000_000_000_000;
 
 type PhotoKind = keyof typeof photoKinds;
-type Work = { id: number; number: string; status: string; model: string; plate: string | null; customer: string; approval_decision?: string | null };
+type Work = { id: number; number: string; status: string; model: string; plate: string | null; customer: string; approval_decision?: string | null; queue_code?: string | null };
 function workLabel(work: Work) {
   if (work.status !== "Menunggu Persetujuan") return work.status;
   if (work.approval_decision === "disetujui") return "Disetujui, belum dimulai";
   if (work.approval_decision === "ditolak") return "Estimasi ditolak";
   return work.status;
+}
+type Booking = {
+  id: number; booking_number: string; queue_code: string | null; slot_date: string; slot_time: string;
+  status: string; vehicle_id: number | null; arrived_at: string | null;
+  plate: string; vehicle_model: string; vehicle_year: number | null; complaint: string;
+  customer_name: string | null; customer_phone: string | null;
+};
+function bookingWhen(booking: Booking) {
+  const date = new Date(`${booking.slot_date}T${booking.slot_time}:00`);
+  return Number.isNaN(date.getTime())
+    ? `${booking.slot_date} · ${booking.slot_time}`
+    : `${date.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${booking.slot_time}`;
 }
 type Vehicle = { id: number; model: string; plate: string | null; customer: string };
 type Item = { id: number; name: string; kind: "part" | "service"; price: number; code?: string };
@@ -26,6 +38,7 @@ type WorkLine = { id: number; catalog_id: number; kind: Item["kind"]; name: stri
 type Issued = { catalog_id: number; name: string; quantity: number };
 type WorkDetail = Work & {
   version: number; revision: number; complaint: string; estimate_adjustment_required: boolean;
+  booking_number: string | null; queue_code: string | null;
   inspection: string | null; mechanic: string | null; cancel_reason: string | null;
   lines: WorkLine[]; issued: Issued[]; total: number;
   photos: { id: number; kind: PhotoKind }[];
@@ -240,10 +253,13 @@ function WorkListPage({ csrf, account, onExpired, filters, setFilters, openCreat
   const query = new URLSearchParams({ page: String(page), per_page: "20", q: q.trim() });
   if (status) query.set("status", status);
   const orders = useRead<ResultPage<Work>>(`work-orders?${query}`, onExpired, 230);
+  const bookings = useRead<{ data: Booking[] }>("bookings", onExpired, 230);
   const vehicles = usePicker<Vehicle>("vehicles", onExpired);
   const [selected, setSelected] = useState<Vehicle>();
   const [problem, setProblem] = useState<Problem>();
   const [saving, setSaving] = useState(false);
+  const [bookingBusy, setBookingBusy] = useState<number>();
+  const [bookingProblem, setBookingProblem] = useState<string>();
   const running = useRef(false);
   const mounted = useMounted();
   const command = useCommandKey(`bengkel:${account.id}:create`);
@@ -293,8 +309,26 @@ function WorkListPage({ csrf, account, onExpired, filters, setFilters, openCreat
     }
   }
 
+  async function createFromBooking(booking: Booking) {
+    if (bookingBusy !== undefined || saving) return;
+    if (!window.confirm(`Buat WO dari booking ${booking.booking_number}${booking.queue_code ? ` · ${booking.queue_code}` : ""}?\n\nMotor ${booking.plate} · ${booking.vehicle_model} akan masuk status Inspeksi.`)) return;
+    setBookingBusy(booking.id);
+    setBookingProblem(undefined);
+    try {
+      const order = await request<{ id: number }>(`bookings/${booking.id}/work-order`, "POST", csrf, { request_id: commandId() });
+      if (mounted.current) openCreated(order.id);
+    } catch (error) {
+      if (!mounted.current) return;
+      if (error instanceof SessionExpired) { onExpired(); return; }
+      setBookingProblem(toProblem(error).message);
+      bookings.reload();
+    } finally {
+      if (mounted.current) setBookingBusy(undefined);
+    }
+  }
+
   return <Page title="Bengkel" icon="wrench" subtitle="Penerimaan motor, estimasi servis, dan serah terima."
-    action={<Button type="button" icon="refresh" variant="secondary" disabled={orders.loading || saving} onClick={orders.reload}>Muat ulang daftar</Button>}>
+    action={<Button type="button" icon="refresh" variant="secondary" disabled={orders.loading || saving || bookingBusy !== undefined} onClick={() => { orders.reload(); bookings.reload(); }}>Muat ulang daftar</Button>}>
     <div className="ops-grid ops-workbench wo-frame">
       <WorkForm title="Terima motor" label="Buat WO" disabled={saving} submitDisabled={!selected && !options.length} saving={saving} problem={problem} submit={create}>
         {pending && <p className="notice" role="status">Hasil pembuatan sebelumnya belum pasti. Periksa daftar di samping atau di bawah ini. Untuk mengulang permintaan yang sama, pilih motor dan masukkan keluhan yang sama persis.</p>}
@@ -324,7 +358,7 @@ function WorkListPage({ csrf, account, onExpired, filters, setFilters, openCreat
             {orders.data.data.length ? <ul className="ops-list">{orders.data.data.map((work) => <li key={work.id} className="ops-row">
               <div className="ops-record">
                 <span className="ops-record-icon"><Icon name="motor" size={18} /></span>
-                <div><strong>{work.number}</strong><small>{vehicleLabel(work)}</small></div>
+                <div><strong>{work.number}</strong><small>{vehicleLabel(work)}{work.queue_code ? ` · Antrian ${work.queue_code}` : ""}</small></div>
               </div>
               <Badge>{workLabel(work)}</Badge>
               <a href={`#/bengkel/${work.id}`} aria-label={`Buka ${work.number}`} className="button secondary">Buka</a>
@@ -338,6 +372,34 @@ function WorkListPage({ csrf, account, onExpired, filters, setFilters, openCreat
         }} />
       </section>
     </div>
+    <section className="panel ops-panel wo-bookings" aria-labelledby="booking-list-heading">
+      <h2 id="booking-list-heading">Booking masuk</h2>
+      <div className="wo-results">
+        {bookingProblem && <p className="notice error" role="alert">{bookingProblem}</p>}
+        {bookings.loading && <p role="status">Memuat booking…</p>}
+        {bookings.error && <p className="notice error" role="alert">{bookings.error}</p>}
+        {!bookings.loading && !bookings.error && bookings.data && <>
+          <p className="wo-hint" role="status">{bookings.data.data.length} booking aktif.</p>
+          {bookings.data.data.length ? <ul className="ops-list">{bookings.data.data.map((booking) => <li key={booking.id} className="ops-row">
+            <div className="ops-record">
+              <span className="ops-record-icon"><Icon name="clock" size={18} /></span>
+              <div>
+                <strong>{booking.booking_number}{booking.queue_code ? ` · ${booking.queue_code}` : ""}</strong>
+                <small>{bookingWhen(booking)} · {booking.plate} · {booking.vehicle_model}</small>
+                <small>{booking.customer_name ?? "Pelanggan"}{booking.customer_phone ? ` · ${booking.customer_phone}` : ""} · {booking.complaint}</small>
+              </div>
+            </div>
+            <div className="wo-booking-actions">
+              {booking.vehicle_id === null && <small className="wo-hint">Motor belum tertaut ke Garasi pelanggan.</small>}
+              <Badge>{booking.status === "booked" ? "Booking" : booking.status}</Badge>
+              <Button type="button" icon="plus" variant="secondary" disabled={bookingBusy !== undefined || saving || booking.vehicle_id === null} onClick={() => void createFromBooking(booking)}>
+                {bookingBusy === booking.id ? "Membuat WO…" : "Buat WO"}
+              </Button>
+            </div>
+          </li>)}</ul> : <Empty title="Belum ada booking masuk" description="Reservasi dari aplikasi pelanggan yang jadwalnya belum lewat akan muncul di sini." />}
+        </>}
+      </div>
+    </section>
   </Page>;
 }
 
@@ -509,6 +571,7 @@ function WorkDetailPage({ csrf, account, workId, onExpired, created }: {
       {detail && <>
         <section className="panel ops-work-detail" aria-label="Keluhan servis">
           <div><h2>Keluhan servis</h2><p>{detail.complaint}</p>
+            {detail.booking_number && <p>Dari booking <strong>{detail.booking_number}</strong>{detail.queue_code ? ` · Antrian ${detail.queue_code}` : ""}</p>}
             {detail.cancel_reason && <p>Alasan batal: {detail.cancel_reason}</p>}
           </div>
           <div className="ops-work-detail-actions"><Badge>{workLabel(detail)}</Badge>
